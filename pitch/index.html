@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockSwap Актобе — питч</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Oswald";font-style:normal;font-weight:400 600;font-display:swap;src:url(../assets/fonts/oswald-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Oswald";font-style:normal;font-weight:400 600;font-display:swap;src:url(../assets/fonts/oswald-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Oswald";font-style:normal;font-weight:400 600;font-display:swap;src:url(../assets/fonts/oswald-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/inter-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/inter-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/inter-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(../assets/fonts/inter-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(../assets/fonts/inter-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(../assets/fonts/inter-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ===== Просмотрщик ===== */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#deck>section{position:absolute;inset:0;box-sizing:border-box;width:1920px;height:1080px;overflow:hidden;display:none}
+#deck>section.active{display:flex;animation:fade 400ms ease both}
+#deck aside{display:none}
+x-connector{display:block;color:#6E6E6E}
+x-connector svg{display:block;overflow:visible}
+x-connector.abs{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#hud{position:fixed;right:16px;bottom:12px;font:500 14px/1 Inter,Arial,sans-serif;color:#888;letter-spacing:.08em;opacity:0;transition:opacity .3s;user-select:none}
+body.ui #hud{opacity:1}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;box-sizing:border-box;padding:18px 24px 40px;background:#111;color:#eee;font:400 20px/1.5 Inter,Arial,sans-serif;border-top:2px solid #FF5A1F;display:none}
+body.notes #notes{display:block}
+#notes b{display:block;font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#FF5A1F;margin-bottom:8px}
+#progress{position:fixed;left:0;top:0;height:3px;background:#FF5A1F;transition:width .3s}
+
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{overflow:visible;height:auto;background:#fff}
+  #deck{position:static;transform:none!important;width:auto;height:auto}
+  #deck>section{display:flex!important;position:relative;page-break-after:always;break-after:page;animation:none!important}
+  #deck *{animation:none!important}
+  #hud,#notes,#progress{display:none!important}
+}
+</style>
+<style>
+:root{--ink:#0B0B0B;--white:#FAFAF8;--soft:#3D3D3D;--gray:#6E6E6E;--softd:#A8A8A8;--line:#DCDCD8;--lined:#2E2E2E;--panel:#1A1A1A;--accent:#FF5A1F}
+body{font-family:'Inter',Arial,sans-serif}
+section{padding:128px;background:var(--white);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column}
+section.dark{background:var(--ink);color:var(--white)}
+h1,h2,h3{font-family:'Oswald','Arial Narrow',Arial,sans-serif;font-weight:500;text-transform:uppercase;margin:0}
+h1{font-size:120px;line-height:1;letter-spacing:0.02em}
+h2{font-size:72px;line-height:1.06;letter-spacing:0.01em}
+h3{font-size:44px;line-height:1.1}
+p{margin:0}
+.txt{font-size:32px;line-height:1.45;color:var(--soft)}
+.dark .txt{color:var(--softd)}
+.small{font-size:24px;line-height:1.45;color:var(--gray)}
+.dark .small{color:var(--softd)}
+.spacer{flex:1}
+.photo{position:absolute;top:0;width:960px;height:1080px;object-fit:cover}
+.mark{font-family:'Oswald','Arial Narrow',Arial,sans-serif;font-size:120px;font-weight:600;letter-spacing:0.04em;line-height:1}
+.city-tag{font-size:24px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent)}
+.prod{display:grid;grid-template-columns:1fr 380px;gap:128px;align-items:center;flex:1}
+.phone{width:364px;height:788px;object-fit:cover;border:8px solid var(--ink);border-radius:44px}
+.dark .phone{border:8px solid #2A2A2A}
+.facts{display:flex;gap:96px;margin-top:64px}
+.fact .n{font-family:'Oswald','Arial Narrow',Arial,sans-serif;font-size:72px;font-weight:500;line-height:1;margin-bottom:12px}
+.fact .l{font-size:24px;line-height:1.4;color:var(--gray)}
+.dark .fact .l{color:var(--softd)}
+.rise{animation:rise 700ms cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 110ms)}
+.fade{animation:fade 900ms ease both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.places{display:grid;grid-template-columns:1fr 1fr;gap:32px 96px;margin-top:64px}
+.place{border-top:2px solid var(--line);padding-top:20px}
+.place h3{margin-bottom:8px}
+.dark .place{border-top:2px solid var(--lined)}
+.shotsite{position:absolute;left:752px;top:215px;width:864px;height:540px;object-fit:cover;border:2px solid var(--lined);border-radius:12px}
+.vfacts{display:flex;flex-direction:column;gap:24px;margin-top:48px}
+.vfacts .n{font-family:'Oswald','Arial Narrow',Arial,sans-serif;font-size:44px;font-weight:500;line-height:1;margin-bottom:8px}
+.vfacts .l{font-size:24px;line-height:1.4;color:var(--softd)}
+.nums{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:48px}
+.nums .big{font-family:'Oswald','Arial Narrow',Arial,sans-serif;font-size:120px;font-weight:500;line-height:1;margin-bottom:16px}
+.nums .l{font-size:24px;line-height:1.4;color:var(--gray)}
+.arch{display:grid;grid-template-columns:400px 96px 1fr 96px 400px;align-items:center}
+.col{display:flex;flex-direction:column;gap:24px}
+.node{border:2px solid var(--lined);padding:20px 28px;background:var(--panel)}
+.node .nm{font-family:'Oswald','Arial Narrow',Arial,sans-serif;font-size:32px;font-weight:500;text-transform:uppercase;line-height:1.25;color:var(--white)}
+.node .ds{font-size:24px;line-height:1.4;color:var(--softd)}
+.node.core{border:2px solid var(--accent);padding:24px 32px}
+.core .row{border-top:2px solid var(--lined);padding:16px 0}
+.arrow{color:#6E6E6E;border-width:2px}
+.code{background:var(--panel);padding:32px 40px;margin-top:48px}
+.code .ln{font-family:'JetBrains Mono','Courier New',monospace;font-size:32px;line-height:1.5;color:var(--white)}
+.code .fn{color:var(--accent)}
+.code .dim{color:var(--softd)}
+.flow{display:grid;grid-template-columns:1fr 64px 1fr 64px 1fr 64px 1fr 64px 1fr;align-items:center}
+.flow .node{background:var(--panel);border:2px solid #4A4A4A}
+.flow .node.key{border:2px solid var(--accent)}
+.down{display:flex;justify-content:center}
+.alt{border:2px dashed #6E6E6E;padding:20px 28px;text-align:center}
+.lrow{display:grid;grid-template-columns:96px 520px 1fr;align-items:center;border-top:2px solid var(--line);padding:20px 0}
+.lrow .ln{font-family:'Oswald','Arial Narrow',Arial,sans-serif;font-size:44px;font-weight:500;color:var(--gray)}
+.dark .nums .l{color:var(--softd)}
+.src{font-size:24px;line-height:1.4;color:var(--gray)}
+.dark .src{color:var(--softd)}
+.nums .l{max-width:480px}
+.cyc{position:relative;width:1664px;height:420px}
+.cnode{position:absolute;top:0;width:340px;height:250px;box-sizing:border-box;border:2px solid var(--ink);padding:24px 28px;background:var(--white)}
+.cnode .k{font-size:24px;font-weight:600;letter-spacing:0.12em;color:var(--gray);margin-bottom:8px}
+.cnode .t{font-family:'Oswald','Arial Narrow',Arial,sans-serif;font-size:32px;font-weight:500;text-transform:uppercase;line-height:1.2;margin-bottom:8px}
+.cnode .d{font-size:24px;line-height:1.4;color:var(--soft)}
+.cyc-label{position:absolute;left:560px;top:368px;width:544px;text-align:center;font-size:24px;color:var(--soft)}
+.ex4{display:grid;grid-template-columns:1fr 64px 1fr 64px 1fr 64px 1fr;align-items:center}
+.ex{border-top:2px solid var(--lined);padding-top:24px}
+.ex .k{font-size:24px;color:var(--softd);margin-bottom:12px}
+.ex .b{font-family:'Oswald','Arial Narrow',Arial,sans-serif;font-size:72px;font-weight:500;line-height:1;margin-bottom:12px}
+.ex .d{font-size:24px;line-height:1.4;color:var(--softd)}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:64px}
+.cellx{border-top:2px solid var(--line);padding-top:24px}
+.dark .cellx{border-top:2px solid var(--lined)}
+.list{margin:24px 0 0;padding-left:32px;font-size:24px;line-height:1.45;color:var(--soft)}
+.dark .list{color:var(--softd)}
+.list li{margin-bottom:14px}
+.tl5{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
+.tl .bar{height:6px;background:var(--accent);margin-bottom:28px}
+.tl .t{font-family:'Oswald','Arial Narrow',Arial,sans-serif;font-size:44px;font-weight:500;line-height:1.1;margin-bottom:12px}
+.tl .d{font-size:24px;line-height:1.4;color:var(--softd)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:48px}
+.stage .k{font-size:24px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--softd);margin-bottom:8px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:48px;border-top:2px solid var(--lined);padding-top:24px}
+.metrics .m{font-family:'Oswald','Arial Narrow',Arial,sans-serif;font-size:32px;font-weight:500;text-transform:uppercase;line-height:1.2}
+.list.lg{font-size:32px;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ===== Раздел: Обложка ===== -->
+<!-- 1 · cover -->
+<section id="cover" class="dark" data-transition="fade">
+<img class="photo fade" src="../assets/img/hero-a-l.webp" alt="Девушка в белом костюме с красным цветком на лацкане" style="left:960px">
+<div style="width:704px;flex:1;display:flex;flex-direction:column">
+<p class="city-tag rise" style="--i:0">Актобе</p>
+<div class="spacer"></div>
+<p class="mark rise" style="--i:1">STOCKSWAP</p>
+<p class="txt rise" style="--i:2;margin-top:32px">Баллы за старые вещи, Полка −40% и дропы для магазинов одежды</p>
+</div>
+<aside>Откройте свой шкаф. Там точно есть вещь, которую вы не надевали больше года. А теперь зайдите в любой магазин одежды. Там тоже есть вещи, которые месяцами никто не покупает. Деньги заморожены, место занято. Получается два склада ненужных вещей, и их никто не соединяет. Мы — StockSwap. Мы меняем одно на другое. Первый город — Актобе.</aside>
+</section>
+
+<!-- ===== Раздел: Рынок в цифрах ===== -->
+<!-- 2 · st-clothes -->
+<section id="st-clothes" class="dark" data-transition="fade">
+<h2 class="rise" style="--i:0">Одежды покупают больше,<br>а носят меньше</h2>
+<div class="spacer"></div>
+<div class="nums" style="grid-template-columns:1fr 1fr">
+<div class="rise" style="--i:1"><p class="big">×2</p><p class="l">продажи одежды в мире выросли больше чем вдвое с 2000 по 2015 год</p></div>
+<div class="rise" style="--i:2"><p class="big">−36%</p><p class="l">столько раз меньше в среднем надевают одну вещь, чем 15 лет назад</p></div>
+</div>
+<div class="spacer"></div>
+<p class="src rise" style="--i:3">Источник: Ellen MacArthur Foundation, «A New Textiles Economy», 2017</p>
+<aside>Одежды покупают всё больше, а носят её всё меньше. С 2000 по 2015 год продажи одежды в мире выросли больше чем вдвое, а среднее число раз, которое вещь надевают, упало на 36%.</aside>
+</section>
+<!-- 3 · st-waste -->
+<section id="st-waste" data-transition="fade">
+<h2 class="rise" style="--i:0">Вещи не возвращаются в оборот</h2>
+<div class="spacer"></div>
+<div class="nums" style="grid-template-columns:1fr 1fr">
+<div class="rise" style="--i:1"><p class="big">&lt;1%</p><p class="l">ткани из одежды перерабатывается в новую одежду</p></div>
+<div class="rise" style="--i:2"><p class="big">1 в секунду</p><p class="l">грузовик текстиля отправляют на свалку или сжигают</p></div>
+</div>
+<div class="spacer"></div>
+<p class="src rise" style="--i:3">Источник: Ellen MacArthur Foundation, «A New Textiles Economy», 2017</p>
+<aside>Вещи не возвращаются в оборот. Меньше 1% ткани из одежды перерабатывается в новую одежду. Каждую секунду грузовик текстиля уезжает на свалку или в печь.</aside>
+</section>
+<!-- 4 · st-resale -->
+<section id="st-resale" class="dark" data-transition="fade">
+<h2 class="rise" style="--i:0">Вещи с историей растут<br>быстрее рынка</h2>
+<div class="spacer"></div>
+<div class="nums" style="grid-template-columns:1.5fr 1fr 1fr">
+<div class="rise" style="--i:1"><p class="big">$367 млрд</p><p class="l">мировой рынок секонд-хенд одежды к 2029 году</p></div>
+<div class="rise" style="--i:2"><p class="big">10%</p><p class="l">средний рост в год с 2024 по 2029</p></div>
+<div class="rise" style="--i:3"><p class="big">9%</p><p class="l">доля секонд-хенда во всех тратах на одежду в мире</p></div>
+</div>
+<div class="spacer"></div>
+<p class="src rise" style="--i:4">Источник: ThredUp Resale Report 2025, исследование GlobalData</p>
+<aside>При этом рынок вещей с историей растёт быстрее всей одежды. По прогнозу ThredUp и GlobalData, мировой рынок секонд-хенд одежды дойдёт до 367 миллиардов долларов к 2029 году, это рост около 10% в год. Уже сейчас это 9% всех трат на одежду в мире.</aside>
+</section>
+<!-- 5 · st-loyalty -->
+<section id="st-loyalty" data-transition="fade">
+<h2 class="rise" style="--i:0">Награды возвращают покупателя</h2>
+<div class="spacer"></div>
+<div class="nums" style="grid-template-columns:1fr 1fr">
+<div class="rise" style="--i:1"><p class="big">+11%</p><p class="l">чаще покупают участники программы вознаграждений</p></div>
+<div class="rise" style="--i:2"><p class="big">+8,4%</p><p class="l">рост продаж за 12 месяцев</p></div>
+</div>
+<div class="spacer"></div>
+<p class="src rise" style="--i:3">Источник: Bain &amp; Company, «Beyond Sales Lift», данные Fetch по продуктовому и общему ритейлу</p>
+<aside>И награды работают. Bain посчитал: у участников программы вознаграждений покупки становятся чаще на 11%, продажи за год вырастают на 8,4%. Это данные по продуктовому и общему ритейлу, но механика та же — человеку есть зачем вернуться.</aside>
+</section>
+<!-- 6 · st-city -->
+<section id="st-city" class="dark" data-transition="fade">
+<h2 class="rise" style="--i:0">Актобе на старте</h2>
+<div class="spacer"></div>
+<div class="nums" style="grid-template-columns:1fr 1fr 1fr">
+<div class="rise" style="--i:1"><p class="big">955 тыс.</p><p class="l">жителей Актюбинской области</p></div>
+<div class="rise" style="--i:2"><p class="big">728 тыс.</p><p class="l">из них живут в городах, это 76%</p></div>
+<div class="rise" style="--i:3"><p class="big">8</p><p class="l">точек приёма: 4 торговых центра и 4 торговых дома</p></div>
+</div>
+<div class="spacer"></div>
+<p class="src rise" style="--i:4">Источник: акимат Актюбинской области, численность населения на 1 декабря 2025 года</p>
+<aside>Актобе — подходящий город для старта. В области 955 тысяч жителей, из них 728 тысяч живут в городах. Мы начинаем с восьми точек приёма.</aside>
+</section>
+
+<!-- ===== Раздел: Как работает StockSwap ===== -->
+<!-- 7 · howscan -->
+<section id="howscan" data-transition="fade">
+<div class="prod">
+<div>
+<h2 class="rise" style="--i:0">Сфотографируй вещь.<br>Получи баллы.</h2>
+<p class="txt rise" style="--i:1;margin-top:40px;width:960px">AI за секунду определяет категорию, бренд и состояние. Вещь сдаётся в бокс у кассы, кассир её проверяет, и баллы приходят на счёт.</p>
+<div class="facts rise" style="--i:2">
+<div class="fact"><p class="n">~1 сек</p><p class="l">оценка по фото</p></div>
+<div class="fact"><p class="n">6</p><p class="l">категорий вещей</p></div>
+<div class="fact"><p class="n">5</p><p class="l">вещей в неделю</p></div>
+</div>
+</div>
+<img class="phone fade" src="img/app-scan.webp" alt="Экран оценки: джинсы, 1 800 баллов, состояние отличное, уверенность AI 93%">
+</div>
+<aside>Как это работает. Человек фотографирует старую вещь. AI за секунду определяет категорию, бренд и состояние и называет цену в баллах. Вещь сдаётся в бокс у кассы, кассир её проверяет — баллы на счёте.</aside>
+</section>
+<!-- 8 · howshelf -->
+<section id="howshelf" class="dark" data-transition="fade">
+<div class="prod">
+<div>
+<h2 class="rise" style="--i:0">Баллы тратятся<br>только на неликвид.</h2>
+<p class="txt rise" style="--i:1;margin-top:40px;width:960px">На Полке −40% лежит товар, который залежался в магазинах. Покупатель получает скидку, магазин продаёт вещь, которая иначе продолжала бы лежать.</p>
+<div class="facts rise" style="--i:2">
+<div class="fact"><p class="n">1,5 ₸</p><p class="l">стоит 1 балл</p></div>
+<div class="fact"><p class="n">40%</p><p class="l">цены можно оплатить баллами</p></div>
+<div class="fact"><p class="n">48 ч</p><p class="l">бронь вещи</p></div>
+</div>
+</div>
+<img class="phone fade" src="img/app-shelf.webp" alt="Экран Полки −40%: фильтры и карточки товаров с ценой со скидкой баллами">
+</div>
+<aside>Потратить баллы можно только на Полке −40%, то есть на товар, который залежался. Один балл — полтора тенге, баллами закрывается до 40% цены. Покупатель получает скидку, магазин продаёт вещь, которая иначе продолжала бы лежать.</aside>
+</section>
+<!-- 9 · howdrop -->
+<section id="howdrop" data-transition="fade">
+<div class="prod">
+<div>
+<h2 class="rise" style="--i:0">Новую коллекцию<br>выбирают покупатели.</h2>
+<p class="txt rise" style="--i:1;margin-top:40px;width:960px">Голосование за модели и бронь размера с депозитом. Магазин заказывает партию, только когда набрано достаточно броней. На складе ничего не остаётся.</p>
+<div class="facts rise" style="--i:2">
+<div class="fact"><p class="n">20%</p><p class="l">депозит за бронь</p></div>
+<div class="fact"><p class="n">15–20</p><p class="l">броней на модель</p></div>
+<div class="fact"><p class="n">14–18</p><p class="l">дней до выдачи</p></div>
+</div>
+</div>
+<img class="phone fade" src="img/app-drops.webp" alt="Экран дропов: шкала неликвида сети 16% при цели 10%">
+</div>
+<aside>Вторая сторона — новые коллекции. Покупатели голосуют за модели и бронируют размер с депозитом 20%. Магазин заказывает партию, только когда набрано 15–20 броней. На складе ничего не остаётся.</aside>
+</section>
+<!-- 10 · howbiz -->
+<section id="howbiz" class="dark" data-transition="fade">
+<div class="prod">
+<div>
+<h2 class="rise" style="--i:0">Магазины меняются<br>неликвидом.</h2>
+<p class="txt rise" style="--i:1;margin-top:40px;width:960px">Залежавшийся товар можно перевести в другую точку, обменять или продать другому магазину. AI подсказывает, где вещь уйдёт быстрее.</p>
+<div class="facts rise" style="--i:2">
+<div class="fact"><p class="n">6 мес.</p><p class="l">бесплатно</p></div>
+<div class="fact"><p class="n">25 000 ₸</p><p class="l">в месяц после</p></div>
+<div class="fact"><p class="n">+6%</p><p class="l">со сделки</p></div>
+</div>
+</div>
+<img class="phone fade" src="img/app-biz.webp" alt="Кабинет магазина: вещи лежат больше 90 дней, варианты сделки с шансом продажи">
+</div>
+<aside>Для магазинов есть биржа неликвида. Залежавшийся товар можно перевести в другую точку, обменять или продать другому магазину. AI подсказывает, где вещь уйдёт быстрее. Первые полгода бесплатно, дальше 25 000 тенге в месяц плюс 6% со сделки.</aside>
+</section>
+
+<!-- ===== Раздел: Как это будет работать на практике ===== -->
+<!-- 11 · cycle -->
+<section id="cycle" data-transition="fade">
+<h2 class="rise" style="--i:0">Замкнутый цикл</h2>
+<div class="spacer"></div>
+<div class="cyc rise" style="--i:1">
+<div class="cnode" style="left:0"><p class="k">01</p><p class="t">Сдаёт вещь</p><p class="d">в бокс у кассы любой из 8 точек</p></div>
+<div class="cnode" style="left:441px"><p class="k">02</p><p class="t">Получает баллы</p><p class="d">1 балл = 1,5 ₸, действуют 12 месяцев</p></div>
+<div class="cnode" style="left:882px"><p class="k">03</p><p class="t">Тратит на Полке</p><p class="d">только на неликвид, до 40% цены</p></div>
+<div class="cnode" style="left:1323px"><p class="k">04</p><p class="t">Магазин продаёт</p><p class="d">освобождает полку и получает визит</p></div>
+<x-connector class="arrow" x1="340px" y1="125px" x2="441px" y2="125px" head="end"></x-connector>
+<x-connector class="arrow" x1="781px" y1="125px" x2="882px" y2="125px" head="end"></x-connector>
+<x-connector class="arrow" x1="1222px" y1="125px" x2="1323px" y2="125px" head="end"></x-connector>
+<x-connector class="arrow" x1="1493px" y1="250px" x2="1493px" y2="350px" head="none"></x-connector>
+<x-connector class="arrow" x1="1493px" y1="350px" x2="170px" y2="350px" head="none"></x-connector>
+<x-connector class="arrow" x1="170px" y1="350px" x2="170px" y2="250px" head="end"></x-connector>
+<p class="cyc-label">и возвращается за следующей вещью</p>
+</div>
+<div class="spacer"></div>
+<aside>Получается замкнутый цикл. Покупатель сдаёт вещь, получает баллы, тратит их на неликвид, магазин освобождает полку — и покупатель возвращается за следующей вещью.</aside>
+</section>
+<!-- 12 · example -->
+<section id="example" class="dark" data-transition="fade">
+<h2 class="rise" style="--i:0">Пример: одна сданная вещь</h2>
+<div class="spacer"></div>
+<div class="ex4 rise" style="--i:1">
+<div class="ex"><p class="k">Сдаёт</p><p class="b">Джинсы</p><p class="d">в отличном состоянии</p></div>
+<x-connector class="arrow" style="width:64px;height:0" head="end"></x-connector>
+<div class="ex"><p class="k">Получает</p><p class="b">1 800</p><p class="d">баллов</p></div>
+<x-connector class="arrow" style="width:64px;height:0" head="end"></x-connector>
+<div class="ex"><p class="k">Это</p><p class="b">2 700 ₸</p><p class="d">скидки на Полке −40%</p></div>
+<x-connector class="arrow" style="width:64px;height:0" head="end"></x-connector>
+<div class="ex"><p class="k">Бомбер за 12 900 ₸</p><p class="b">10 200 ₸</p><p class="d">платит покупатель</p></div>
+</div>
+<div class="spacer"></div>
+<p class="txt rise" style="--i:2">Баллами закрывается не больше 40% цены: для этого бомбера потолок 5 160 ₸.</p>
+<aside>Пример по правилам программы. Джинсы в отличном состоянии — это 1 800 баллов, то есть 2 700 тенге скидки. Бомбер на Полке стоит 12 900 тенге, покупатель платит 10 200. Больше 40% цены баллами закрыть нельзя — для этого бомбера потолок 5 160 тенге.</aside>
+</section>
+<!-- 13 · store -->
+<section id="store" data-transition="fade">
+<h2 class="rise" style="--i:0;margin-bottom:64px">Что делает магазин</h2>
+<div class="g3">
+<div class="cellx rise" style="--i:1"><h3>Приём вещи</h3><ul class="list lg"><li>Покупатель показывает QR или 6-значный код</li><li>Кассир осматривает вещь: пятна, дыры, износ</li><li>Подтверждает, и баллы приходят на счёт</li></ul></div>
+<div class="cellx rise" style="--i:2"><h3>Полка −40%</h3><ul class="list lg"><li>Выкладывает залежавшийся товар</li><li>Держит бронь вещи 48 часов</li><li>Выдаёт вещь и списывает баллы</li></ul></div>
+<div class="cellx rise" style="--i:3"><h3>Дроп</h3><ul class="list lg"><li>Заказывает партию, когда набран порог 15–20 броней</li><li>Через 14–18 дней получает товар</li><li>Выдаёт по QR и принимает остаток оплаты</li></ul></div>
+</div>
+<aside>Что делает магазин. На кассе принимает вещь по QR-коду или шестизначному коду, осматривает и подтверждает баллы. Выкладывает неликвид на Полку и держит бронь 48 часов. Заказывает партию дропа после порога и выдаёт её по QR-коду.</aside>
+</section>
+<!-- 14 · droptime -->
+<section id="droptime" class="dark" data-transition="fade">
+<h2 class="rise" style="--i:0">Дроп по дням</h2>
+<div class="spacer"></div>
+<div class="tl5">
+<div class="tl rise" style="--i:1"><div class="bar"></div><p class="t">День 0</p><p class="d">голосование и бронь с депозитом 20%</p></div>
+<div class="tl rise" style="--i:2"><div class="bar"></div><p class="t">До 2 дней</p><p class="d">модель набирает 15–20 броней</p></div>
+<div class="tl rise" style="--i:3"><div class="bar"></div><p class="t">Заказ</p><p class="d">магазин заказывает партию</p></div>
+<div class="tl rise" style="--i:4"><div class="bar"></div><p class="t">14–18 дней</p><p class="d">доставка в магазин</p></div>
+<div class="tl rise" style="--i:5"><div class="bar"></div><p class="t">Выдача</p><p class="d">по QR-коду, остаток оплаты на месте</p></div>
+</div>
+<div class="spacer"></div>
+<p class="txt rise" style="--i:6">Порог не набран за 2 дня — депозит возвращается на карту в течение дня.</p>
+<aside>Дроп по дням. Голосование открывается, за два дня модель должна набрать 15–20 броней. Набрала — магазин заказывает партию, через 14–18 дней покупатель забирает вещь и доплачивает остаток. Не набрала — депозит возвращается на карту в течение дня.</aside>
+</section>
+<!-- 15 · money -->
+<section id="money" data-transition="fade">
+<h2 class="rise" style="--i:0;margin-bottom:64px">Кто за что платит</h2>
+<div class="g3">
+<div class="cellx rise" style="--i:1"><h3>Покупатель</h3><ul class="list lg"><li>Участие бесплатное</li><li>Платит цену минус баллы</li><li>В дропе вносит депозит 20%, остаток при выдаче</li></ul></div>
+<div class="cellx rise" style="--i:2"><h3>Магазин</h3><ul class="list lg"><li>Даёт скидку баллами только на неликвид, до 40% цены</li><li>Первые 6 месяцев бесплатно</li><li>Дальше 25 000 ₸ в месяц и 6% со сделки на бирже</li></ul></div>
+<div class="cellx rise" style="--i:3"><h3>StockSwap</h3><ul class="list lg"><li>Зарабатывает на подписке магазинов</li><li>И на комиссии 6% со сделок на бирже неликвида</li></ul></div>
+</div>
+<aside>Кто за что платит. Покупатель за участие не платит ничего. Магазин даёт скидку баллами только на неликвид. StockSwap для магазина — полгода бесплатно, дальше 25 000 тенге в месяц и 6% со сделки на бирже.</aside>
+</section>
+<!-- 16 · city -->
+<section id="city" data-transition="fade">
+<h2 class="rise" style="--i:0">8 точек приёма в Актобе</h2>
+<div class="places">
+<div class="place rise" style="--i:1"><h3>Keruen City</h3><p class="small">ул. Маметовой, 4</p></div>
+<div class="place rise" style="--i:2"><h3>ТД Кенес</h3><p class="small">пр. Алии Молдагуловой, 36/1</p></div>
+<div class="place rise" style="--i:3"><h3>ЦУМ</h3><p class="small">пр. Алии Молдагуловой, 30</p></div>
+<div class="place rise" style="--i:4"><h3>ТД Арай 2</h3><p class="small">ул. Тахауи Ахтанова, 48</p></div>
+<div class="place rise" style="--i:5"><h3>CITY Shopping Center</h3><p class="small">12-й мкр., 21Л</p></div>
+<div class="place rise" style="--i:6"><h3>ТД Жанар</h3><p class="small">ул. Есет батыра, 105</p></div>
+<div class="place rise" style="--i:7"><h3>Aqtobe Mall</h3><p class="small">пр. Санкибай батыра, 14Д</p></div>
+<div class="place rise" style="--i:8"><h3>ТД Мега Шыгыс</h3><p class="small">ул. Кунаева, 208</p></div>
+</div>
+<aside>Старт — восемь точек приёма: четыре торговых центра и четыре торговых дома Актобе.</aside>
+</section>
+<!-- 17 · rollout -->
+<section id="rollout" class="dark" data-transition="fade">
+<h2 class="rise" style="--i:0;margin-bottom:56px">Запуск по этапам</h2>
+<div class="g4">
+<div class="cellx stage rise" style="--i:1"><p class="k">Этап 0</p><h3>Подготовка</h3><ul class="list"><li>Места и часы боксов</li><li>Ссылки и контакты</li><li>Съёмка Полки и дропа</li></ul></div>
+<div class="cellx stage rise" style="--i:2"><p class="k">Этап 1</p><h3>Сервер и касса</h3><ul class="list"><li>База и вход по SMS</li><li>Рабочее место кассира</li><li>Депозиты и возвраты</li></ul></div>
+<div class="cellx stage rise" style="--i:3"><p class="k">Этап 2</p><h3>Пилот</h3><ul class="list"><li>1–2 точки, например Keruen City и ЦУМ</li><li>Пока модель учится, оценивает кассир</li></ul></div>
+<div class="cellx stage rise" style="--i:4"><p class="k">Этап 3</p><h3>Весь город</h3><ul class="list"><li>Все 8 точек</li><li>Первые сделки на бирже</li><li>Первый дроп</li></ul></div>
+</div>
+<div class="spacer"></div>
+<p class="k rise" style="--i:5;font-size:24px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#A8A8A8;margin-bottom:16px">Что меряем в пилоте</p>
+<div class="metrics rise" style="--i:6">
+<p class="m">Вещей в неделю</p>
+<p class="m">Вернувшиеся покупатели</p>
+<p class="m">Оборот Полки</p>
+<p class="m">Доля неликвида, цель 10%</p>
+</div>
+<aside>Запускаемся по этапам: подготовка, сервер и касса, пилот в одной-двух точках, затем весь город. В пилоте меряем четыре вещи: сколько вещей сдают в неделю, сколько покупателей возвращаются, оборот Полки и долю неликвида. Когда неликвид сети опустится до 10%, дропы открываются для всех.</aside>
+</section>
+
+<!-- ===== Раздел: Техническая часть ===== -->
+<!-- 18 · live -->
+<section id="live" class="dark" data-transition="fade">
+<img class="shotsite fade" src="img/site.webp" alt="Первый экран сайта StockSwap Актобе на компьютере">
+<img class="phone fade" src="img/app-home.webp" alt="Главный экран приложения: баланс 1 800 баллов и истории" style="position:absolute;left:1464px;top:160px;width:312px;height:675px;border-radius:40px">
+<div style="width:560px">
+<h2 class="rise" style="--i:0">Это не макет.</h2>
+<p class="txt rise" style="--i:1;margin-top:32px">Сайт и приложение уже работают, в них всё нажимается.</p>
+<div class="vfacts">
+<div class="rise" style="--i:2"><p class="n">360–1920 px</p><p class="l">сайт под любой экран</p></div>
+<div class="rise" style="--i:3"><p class="n">Без App Store</p><p class="l">приложение ставится прямо с сайта</p></div>
+<div class="rise" style="--i:4"><p class="n">Офлайн</p><p class="l">работает без интернета</p></div>
+<div class="rise" style="--i:5"><p class="n">Автообновление</p><p class="l">новая версия приходит сама</p></div>
+</div>
+</div>
+<aside>Это не макет. Сайт и приложение уже работают, в них всё нажимается. Сайт подстраивается под любой экран, от телефона до большого монитора. Приложение ставится на телефон без App Store и Google Play, работает без интернета и само обновляется.</aside>
+</section>
+<!-- 19 · stack -->
+<section id="stack" data-transition="fade">
+<h2 class="rise" style="--i:0">Без лишнего веса.</h2>
+<div class="spacer"></div>
+<div class="nums">
+<div class="rise" style="--i:1"><p class="big">5 100</p><p class="l">строк кода</p></div>
+<div class="rise" style="--i:2"><p class="big">20</p><p class="l">экранов в приложении</p></div>
+<div class="rise" style="--i:3"><p class="big">0</p><p class="l">фреймворков</p></div>
+<div class="rise" style="--i:4"><p class="big">0</p><p class="l">внешних библиотек</p></div>
+</div>
+<div class="spacer"></div>
+<p class="txt rise" style="--i:5;width:1200px">Шрифты, фото и генератор QR-кодов лежат в самом проекте. Всё быстро грузится, дёшево поддерживается и легко передаётся любой команде.</p>
+<aside>Внутри около 5 100 строк кода и 20 экранов приложения. Ни одного фреймворка и ни одной внешней библиотеки: шрифты, фото и даже генератор QR-кодов лежат в самом проекте. Поэтому всё быстро грузится, дёшево поддерживается и легко передаётся любой команде.</aside>
+</section>
+<!-- 20 · final -->
+<section id="final" class="dark" data-transition="fade">
+<img class="photo fade" src="../assets/img/hero-b-l.webp" alt="Мужчина в бежевом пальто и коричневой водолазке" style="left:960px">
+<div style="width:704px;flex:1;display:flex;flex-direction:column">
+<p class="city-tag rise" style="--i:0">Актобе</p>
+<div class="spacer"></div>
+<p class="mark rise" style="--i:1">STOCKSWAP</p>
+<h2 class="rise" style="--i:2;margin-top:32px">Пилот в двух ТЦ Актобе</h2>
+<p class="txt rise" style="--i:3;margin-top:40px">Спасибо.</p>
+</div>
+<aside>Следующий шаг — пилот в двух торговых центрах Актобе. StockSwap. Спасибо.</aside>
+</section>
+</div>
+<div id="progress"></div>
+<div id="hud"></div>
+<div id="notes"></div>
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  var deck=document.getElementById('deck');
+  var slides=[].slice.call(deck.children).filter(function(n){return n.tagName==='SECTION'});
+  var hud=document.getElementById('hud'),notes=document.getElementById('notes'),bar=document.getElementById('progress');
+  var cur=0;
+
+  /* Стрелки-коннекторы: <x-connector x1 y1 x2 y2 head> или горизонтальная стрелка заданной ширины */
+  function px(v){return parseFloat(v)||0}
+  [].forEach.call(document.querySelectorAll('x-connector'),function(c){
+    var svg=document.createElementNS(NS,'svg'),x1,y1,x2,y2,id='ah'+Math.random().toString(36).slice(2);
+    if(c.hasAttribute('x1')){
+      c.classList.add('abs');
+      x1=px(c.getAttribute('x1'));y1=px(c.getAttribute('y1'));x2=px(c.getAttribute('x2'));y2=px(c.getAttribute('y2'));
+      svg.setAttribute('width','100%');svg.setAttribute('height','100%');
+    }else{
+      var w=px(c.style.width)||64;c.style.height='16px';
+      x1=6;y1=8;x2=w-10;y2=8;
+      svg.setAttribute('width',w);svg.setAttribute('height',16);
+    }
+    var head=c.getAttribute('head')||'end';
+    if(head!=='none'){
+      var defs=document.createElementNS(NS,'defs'),m=document.createElementNS(NS,'marker'),p=document.createElementNS(NS,'path');
+      m.setAttribute('id',id);m.setAttribute('viewBox','0 0 10 10');m.setAttribute('refX','10');m.setAttribute('refY','5');
+      m.setAttribute('markerWidth','7');m.setAttribute('markerHeight','7');m.setAttribute('orient','auto-start-reverse');
+      m.setAttribute('markerUnits','strokeWidth');
+      p.setAttribute('d','M0,0 L10,5 L0,10 z');p.setAttribute('fill','currentColor');
+      m.appendChild(p);defs.appendChild(m);svg.appendChild(defs);
+    }
+    var l=document.createElementNS(NS,'line');
+    l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+    l.setAttribute('stroke','currentColor');l.setAttribute('stroke-width','2');
+    if(head==='end'||head==='both')l.setAttribute('marker-end','url(#'+id+')');
+    if(head==='start'||head==='both')l.setAttribute('marker-start','url(#'+id+')');
+    svg.appendChild(l);c.appendChild(svg);
+  });
+
+  function fit(){
+    var h=innerHeight-(document.body.classList.contains('notes')?notes.offsetHeight:0);
+    var s=Math.min(innerWidth/1920,h/1080);
+    deck.style.top=(h/2)+'px';
+    deck.style.transform='scale('+s+') translate(-50%,-50%)';
+  }
+  function show(i){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    slides[cur].classList.remove('active');
+    cur=i;slides[cur].classList.add('active');
+    hud.textContent=(cur+1)+' / '+slides.length;
+    bar.style.width=((cur+1)/slides.length*100)+'%';
+    var a=slides[cur].querySelector('aside');
+    notes.innerHTML='<b>Слайд '+(cur+1)+' · текст спикера</b>'+(a?a.innerHTML:'—');
+    if(document.body.classList.contains('notes'))fit();
+    if(location.hash!=='#'+(cur+1))history.replaceState(null,'','#'+(cur+1));
+  }
+  var hideT;function ping(){document.body.classList.add('ui');clearTimeout(hideT);hideT=setTimeout(function(){document.body.classList.remove('ui')},2000)}
+
+  addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    var k=e.key;
+    if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '||k==='Enter'){show(cur+1);e.preventDefault()}
+    else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){show(cur-1);e.preventDefault()}
+    else if(k==='Home')show(0);
+    else if(k==='End')show(slides.length-1);
+    else if(k==='n'||k==='N'||k==='т'||k==='Т'){document.body.classList.toggle('notes');fit()}
+    else if(k==='f'||k==='F'||k==='а'||k==='А'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
+    ping();
+  });
+  addEventListener('click',function(e){
+    if(e.target.closest('#notes'))return;
+    show(e.clientX>innerWidth/3?cur+1:cur-1);ping();
+  });
+  var tx=null,ty=null;
+  addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  addEventListener('touchend',function(e){
+    if(tx===null)return;var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){show(dx<0?cur+1:cur-1);ping()}
+  },{passive:true});
+  addEventListener('mousemove',ping);
+  addEventListener('resize',fit);
+  addEventListener('hashchange',function(){var n=parseInt(location.hash.slice(1),10);if(n&&n-1!==cur)show(n-1)});
+
+  fit();
+  var start=parseInt(location.hash.slice(1),10);
+  slides[0].classList.add('active');
+  show(start?start-1:0);
+  if(/[?&]notes\b/.test(location.search)){document.body.classList.add('notes');fit()}
+  ping();
+})();
+</script>
+</body>
+</html>
