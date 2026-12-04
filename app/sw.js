@@ -4,7 +4,7 @@
  * Страницы: сначала сеть, при офлайне — кэш. Статика: сначала кэш, затем сеть с докэшированием.
  * При изменении файлов увеличьте VERSION.
  */
-var VERSION = 'ss-v2';
+var VERSION = 'ss-v3';
 var CORE = VERSION + '-core';
 var RUNTIME = VERSION + '-runtime';
 
@@ -89,10 +89,12 @@ var IMAGES = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CORE).then(function (cache) {
-      return cache.addAll(SHELL).then(function () {
+      // cache: 'reload' — берём свежие файлы с сервера, а не из HTTP-кэша браузера.
+      var fresh = function (url) { return new Request(url, { cache: 'reload' }); };
+      return cache.addAll(SHELL.map(fresh)).then(function () {
         // Фото не должны срывать установку: кэшируем по одному и игнорируем ошибки.
         return Promise.all(IMAGES.map(function (url) {
-          return cache.add(url).catch(function () { return null; });
+          return cache.add(fresh(url)).catch(function () { return null; });
         }));
       });
     }).then(function () { return self.skipWaiting(); })

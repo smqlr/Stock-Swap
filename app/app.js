@@ -424,7 +424,7 @@
     res = m.r.v(m.params, h.q, ctx);
     if (res.redirect) { go(res.redirect, { replace: true }); return; }
     cur = { key: h.key, route: m.r, ctx: ctx, res: res };
-    doc.title = (res.title ? res.title + ' — ' : '') + 'StockSwap';
+    doc.title = (res.title ? res.title + ' — ' : '') + 'StockSwap Актобе';
     appEl.classList.toggle('no-tabbar', m.r.bar === false);
     setDark(!!res.dark);
     $$('#tabbar .tab').forEach(function (a) {
@@ -470,7 +470,7 @@
     };
     var vh = '<p class="vh">Загрузка…</p>';
     if (name === 'home') {
-      return '<header class="topbar topbar--home"><span class="wordmark">STOCKSWAP</span></header>' + vh +
+      return '<header class="topbar topbar--home"><span class="brand"><span class="wordmark">STOCKSWAP</span><span class="brand__city">Актобе</span></span></header>' + vh +
         '<div class="home-balance"><span class="home-balance__main"><span class="sk-line" style="width:30%"></span><span class="sk-line" style="width:60%;height:28px"></span></span></div>' +
         '<div class="stories">' + '<span class="sk" style="width:76px;height:76px;flex:none"></span>'.repeat(4) + '</div><span class="media media--43"></span>' +
         '<div class="banner__text"><span class="sk-line" style="width:40%"></span><span class="sk-line" style="width:90%;height:40px"></span></div>';
@@ -584,7 +584,7 @@
   function hideSms() { clearTimeout(smsTimer); smsEl.classList.remove('is-show'); }
 
   function vLogin() {
-    var html = '<div class="auth"><div class="auth__head"><span class="wordmark">STOCKSWAP</span></div><div class="auth__body" id="authBody"></div></div>';
+    var html = '<div class="auth"><div class="auth__head"><span class="brand"><span class="wordmark">STOCKSWAP</span><span class="brand__city">Актобе</span></span></div><div class="auth__body" id="authBody"></div></div>';
     return {
       title: 'Вход', html: html, cls: 'view--bare',
       mount: function (el, ctx) {
@@ -592,7 +592,7 @@
         ctx.onLeave(function () { clearInterval(resendT); hideSms(); });
         function phoneStep() {
           body.innerHTML = '<p class="label muted">Вход</p><h1 class="t-display">Ваш номер</h1>' +
-            '<p class="body muted">Пришлём SMS с кодом. Номер нужен, чтобы сохранить баллы и брони.</p>' +
+            '<p class="body muted">Пришлём SMS с кодом. Номер нужен, чтобы сохранить баллы и брони в магазинах Актобе.</p>' +
             '<form id="phoneForm" novalidate><label class="field" for="phone"><span class="label field__label">Телефон</span>' +
             '<span class="phone-input"><span aria-hidden="true">+7</span><input id="phone" class="input" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(777) 123-45-67" aria-describedby="phoneErr" value="' + esc(phone ? fmtPhoneInput(phone) : '') + '"></span></label>' +
             '<p class="field__error" id="phoneErr" hidden></p>' +
@@ -693,7 +693,7 @@
     var segs = '';
     for (var i = 0; i < R.weeklyLimit; i++) segs += '<span' + (i < wk ? ' class="is-on"' : '') + '></span>';
     var html =
-      '<header class="topbar topbar--home"><span class="wordmark">STOCKSWAP</span><div class="topbar__side topbar__side--r">' +
+      '<header class="topbar topbar--home"><span class="brand"><span class="wordmark">STOCKSWAP</span><span class="brand__city">Актобе</span></span><div class="topbar__side topbar__side--r">' +
         '<a class="icon-btn" href="#/notifications" aria-label="' + (unread ? 'Уведомления, непрочитанных: ' + unread : 'Уведомления') + '">' + ic('bell') + (unread ? '<span class="icon-btn__dot"></span>' : '') + '</a></div></header>' +
       '<h1 class="vh">Главная</h1>' +
       '<a class="home-balance pressable" href="#/history"><span class="home-balance__main"><span class="label muted">Баланс</span>' +
@@ -1886,7 +1886,20 @@
     }, 1000);
     if (wantInstall && !TG) setTimeout(openInstall, 500);
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      var reg = function () { navigator.serviceWorker.register('sw.js').catch(function () { /* без офлайна */ }); };
+      var hasController = !!navigator.serviceWorker.controller, reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        // Первый service worker просто берёт страницу под контроль.
+        if (!hasController) { hasController = true; return; }
+        // Вышла новая версия: перезагружаемся один раз, чтобы не работать на старом коде.
+        if (reloaded) return;
+        reloaded = true;
+        location.reload();
+      });
+      var reg = function () {
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) {
+          doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'visible') r.update().catch(function () {}); });
+        }).catch(function () { /* без офлайна */ });
+      };
       if (doc.readyState === 'complete') reg(); else window.addEventListener('load', reg);
     }
   }
