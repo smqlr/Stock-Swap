@@ -11,7 +11,6 @@ window.SS_DATA = (function () {
   var DAY = 864e5;
 
   var config = {
-    kaspiUrl: 'https://kaspi.kz/shop/',
     supportPhone: '+77000000000'
   };
 

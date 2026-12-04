@@ -876,7 +876,6 @@ ul,ol{padding:0;list-style:none}
         </div>
         <div class="appsec__links" data-reveal>
           <a class="link link--caps" href="app/">Веб-версия<svg class="ico ico--s" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="link link--caps" id="kaspiLink" href="https://kaspi.kz/shop/" target="_blank" rel="noopener">Kaspi-магазин<svg class="ico ico--s" aria-hidden="true"><use href="#i-out"/></svg></a>
         </div>
       </div>
     </div>
@@ -979,7 +978,8 @@ ul,ol{padding:0;list-style:none}
       <div>
         <h3 class="label">Купить</h3>
         <ul>
-          <li><a href="https://kaspi.kz/shop/" target="_blank" rel="noopener" data-kaspi>Kaspi-магазин</a></li>
+          <li><a href="#shelf">Полка −40%</a></li>
+          <li><a href="#drops">Дропы</a></li>
           <li><a href="app/">Приложение</a></li>
         </ul>
       </div>
@@ -1014,7 +1014,6 @@ ul,ol{padding:0;list-style:none}
     <div class="menu__foot">
       <button class="header__link" type="button" data-open-login style="padding:0"><span data-login-label>Войти</span></button>
       <a class="header__link" href="app/" style="padding:0">Веб-приложение</a>
-      <a class="header__link" href="https://kaspi.kz/shop/" target="_blank" rel="noopener" data-kaspi style="padding:0">Kaspi-магазин</a>
     </div>
   </div>
 </div>
@@ -1196,7 +1195,6 @@ ul,ol{padding:0;list-style:none}
    Конфигурация: замените на реальные ссылки бренда.
    ====================================================================== */
 var CONFIG = {
-  kaspiUrl: 'https://kaspi.kz/shop/',
   social: { instagram: 'https://www.instagram.com/', tiktok: 'https://www.tiktok.com/' }
 };
 </script>
@@ -1641,8 +1639,6 @@ var CONFIG = {
   /* ---------- Приложение: QR и установка ---------- */
   try { $('#appQr').innerHTML = QR.svg(appUrl, { ecl: 'M', border: 3, label: 'QR-код: открыть приложение StockSwap' }); }
   catch (err) { $('#appQr').textContent = ''; }
-  $$('[data-kaspi]').forEach(function (a) { a.href = CONFIG.kaspiUrl; });
-  $('#kaspiLink').href = CONFIG.kaspiUrl;
   $$('[data-social]').forEach(function (a) { var u = CONFIG.social[a.getAttribute('data-social')]; if (u) a.href = u; });
   $('#installBtn').addEventListener('click', function () { openOv($('#install')); });
 

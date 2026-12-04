@@ -1258,8 +1258,7 @@
         html = head('Оплата', 'deposit') + '<div class="pp center"><h2 class="t-h1">Оплата по QR</h2><p class="body muted mt-8">Отсканируйте QR в приложении банка</p>' +
           '<div class="qr-box mt-24">' + QR.svg('STOCKSWAP|DEPOSIT|' + ref + '|' + deposit + 'KZT', { label: 'QR-код для оплаты депозита ' + deposit + ' тенге', border: 2 }) + '</div>' +
           '<p class="t-h2 mt-16">' + money(deposit) + '</p><p class="small muted mt-4">Платёж ' + ref + '</p></div>' +
-          '<div class="pp"><div class="btn-stack"><button type="button" class="btn btn--block" data-next>Проверить оплату</button>' +
-          '<a class="btn btn--outline btn--block" href="' + esc(D.config.kaspiUrl) + '" target="_blank" rel="noopener">Открыть Kaspi.kz' + ic('external') + '</a></div>' +
+          '<div class="pp"><div class="btn-stack"><button type="button" class="btn btn--block" data-next>Проверить оплату</button></div>' +
           '<div class="note mt-16">' + ic('info') + '<span>Демо: деньги не списываются — нажмите «Проверить оплату».</span></div></div>';
       } else if (step === 'check') {
         html = head('Оплата', null) + '<div class="pp"><div class="paywait" role="status"><h2 class="t-h1">Проверяем оплату…</h2><p class="body muted mt-8">Обычно это занимает пару секунд</p>' +
@@ -1444,8 +1443,7 @@
       '<div class="switch-row mt-16"><span id="usePtsLbl"><span class="row__title">Списать баллы</span><span class="row__sub" data-use-note></span></span>' +
       '<button type="button" class="switch" role="switch" aria-labelledby="usePtsLbl" aria-checked="' + (S.points > 0) + '"' + (S.points > 0 ? '' : ' disabled') + ' data-use></button></div>' +
       '<dl data-totals></dl>' +
-      '<div class="btn-stack mt-24"><button type="button" class="btn btn--block" data-reserve>Отложить в магазине</button>' +
-      '<a class="btn btn--outline btn--block" href="' + esc(D.config.kaspiUrl) + '" target="_blank" rel="noopener">Купить на Kaspi' + ic('external') + '</a></div>' +
+      '<div class="btn-stack mt-24"><button type="button" class="btn btn--block" data-reserve>Отложить в магазине</button></div>' +
       '<p class="small muted mt-8">Отложим вещь на 48 часов. Баллы спишутся сразу, при отмене брони — вернутся.</p>';
   }
   function reservedBlock(rs, st) {
