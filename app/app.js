@@ -97,7 +97,7 @@
     var p = st.hours.split('–'), m = kzMinutes(), open = m >= toMin(p[0]) && m < toMin(p[1]);
     return { open: open, text: open ? 'Открыто до ' + p[1] : 'Закрыто · откроется в ' + p[0] };
   }
-  function routeUrl(st) { return 'https://2gis.kz/search/' + encodeURIComponent(st.city + ', ' + st.address); }
+  function routeUrl(st) { return 'https://2gis.kz/aktobe/search/' + encodeURIComponent(st.name + ', ' + st.address); }
 
   /* ISO-неделя: лимит 5 вещей обнуляется в понедельник */
   function weekKey(t) {
@@ -108,7 +108,8 @@
   }
 
   /* ================= Состояние ================= */
-  var KEY = 'stockswap.app.v1', USER_KEY = 'stockswap.user';
+  var KEY = 'stockswap.app.v2', USER_KEY = 'stockswap.user';
+  try { localStorage.removeItem('stockswap.app.v1'); } catch (e) { /* noop */ }
   var S = loadState();
 
   function loadState() {
@@ -163,8 +164,7 @@
     return changed;
   }
   function nearestStore() {
-    var list = D.stores.filter(function (s) { return s.city === S.city; });
-    if (!list.length) list = D.stores;
+    var list = D.stores;
     return list.slice().sort(function (a, b) { return a.km - b.km; })[0];
   }
   function bookingFor(dropId) {
@@ -1055,8 +1055,7 @@
 
   function storePicker(o) {
     var sel = o.selected || nearestStore().id;
-    var cities = [S.city].concat(D.cities.filter(function (c) { return c !== S.city; }));
-    var html = cities.map(function (city) {
+    var html = D.cities.map(function (city) {
       return '<fieldset class="mt-16"><legend class="label muted">' + esc(city) + '</legend>' + D.stores.filter(function (s) { return s.city === city; }).map(function (s) {
         var on = s.id === sel;
         return '<label class="opt' + (on ? ' is-checked' : '') + '"><span><span class="row__title">' + esc(s.name) + '</span><span class="row__sub">' + esc(s.address) + ' · ' + esc(s.spot) + '</span></span>' +
@@ -1553,7 +1552,7 @@
         rowLink('#/reserved', 'bookmark', 'Отложено на Полке', 'Бронь на 48 часов', String(S.reserved.length)) +
         rowLink('#/stores', 'map', 'Магазины', 'Карта и список · ' + D.stores.length + ' боксов', '') +
         rowLink('#/notifications', 'bell', 'Уведомления', unread ? 'Непрочитанных: ' + unread : 'Всё прочитано', '') +
-        rowLink('#/settings', 'settings', 'Настройки', 'Город, уведомления, аккаунт', '') +
+        rowLink('#/settings', 'settings', 'Настройки', 'Уведомления, аккаунт', '') +
         rowLink('#/support', 'message', 'Поддержка', 'Вопросы и связь с нами', '') +
       '</div>' +
       '<a class="owner" href="#/exchange"><span><span class="row__title">Я владелец магазина</span><span class="row__sub">Обмен неликвидом между магазинами сети</span></span>' + ic('arrow-right') + '</a></nav>' +
@@ -1628,35 +1627,28 @@
   }
 
   /* ================= Магазины ================= */
-  var storesMode = 'list', mapStore = null;
+  var storesMode = 'list';
   function vStores() {
-    var list = D.stores.filter(function (s) { return s.city === S.city; }).sort(function (a, b) { return a.km - b.km; });
-    var focus = byId(list, mapStore) || list[0];
-    var bbox = [focus.lon - 0.012, focus.lat - 0.007, focus.lon + 0.012, focus.lat + 0.007].map(function (n) { return n.toFixed(4); }).join(',');
+    var list = D.stores.slice().sort(function (a, b) { return a.km - b.km; });
     var html = topbar('Магазины', { back: 'profile' }) +
-      '<div class="segment" role="group" aria-label="Вид"><button type="button" data-mode="list" aria-pressed="' + (storesMode === 'list') + '">' + 'Список</button><button type="button" data-mode="map" aria-pressed="' + (storesMode === 'map') + '">Карта</button></div>' +
-      '<div class="chips mt-16" role="group" aria-label="Город">' + D.cities.map(function (c) {
-        return '<button type="button" class="chip' + (c === S.city ? ' is-on' : '') + '" aria-pressed="' + (c === S.city) + '" data-city="' + esc(c) + '">' + esc(c) + '</button>';
-      }).join('') + '</div>' +
+      '<div class="pad mt-8"><p class="label muted">' + esc(D.cityMap.name) + '</p><p class="body mt-4">' + list.length + ' ' + plural(list.length, 'бокс', 'бокса', 'боксов') + ' приёма у касс. Вещи принимаем в часы работы магазина.</p></div>' +
+      '<div class="segment mt-16" role="group" aria-label="Вид"><button type="button" data-mode="list" aria-pressed="' + (storesMode === 'list') + '">' + 'Список</button><button type="button" data-mode="map" aria-pressed="' + (storesMode === 'map') + '">Карта</button></div>' +
       (storesMode === 'map'
-        ? '<div class="mt-16"><iframe class="map-frame" title="Карта: ' + esc(focus.name) + '" src="https://www.openstreetmap.org/export/embed.html?bbox=' + bbox + '&amp;layer=mapnik&amp;marker=' + focus.lat + ',' + focus.lon + '" loading="lazy" referrerpolicy="no-referrer"></iframe>' +
-          '<p class="small muted pad mt-8">Карта © участники OpenStreetMap</p></div>'
+        ? '<div class="mt-16"><iframe class="map-frame" title="Карта: ' + esc(D.cityMap.name) + '" src="https://www.openstreetmap.org/export/embed.html?bbox=' + D.cityMap.bbox + '&amp;layer=mapnik" loading="lazy" referrerpolicy="no-referrer"></iframe>' +
+          '<p class="small muted pad mt-8">Карта © участники OpenStreetMap. Точный адрес бокса — по кнопке «Маршрут» в 2ГИС.</p></div>'
         : '') +
       '<div class="pad mt-8">' + list.map(function (s) {
         var os = openState(s);
         return '<article class="store-card"><div class="row-between"><h2 class="t-h3">' + esc(s.name) + '</h2>' + (s.isNew ? '<span class="badge badge--black">Новый</span>' : '<span class="small muted">' + kmFmt(s.km) + '</span>') + '</div>' +
           '<p class="body mt-8">' + esc(s.address) + '</p><p class="small muted mt-4">' + esc(s.spot) + ' · ежедневно ' + esc(s.hours) + '</p><p class="small mt-4">' + os.text + '</p>' +
-          '<div class="btn-row mt-16"><a class="btn" href="' + routeUrl(s) + '" target="_blank" rel="noopener">' + ic('route') + 'Маршрут</a>' +
-          (storesMode === 'map' ? '<button type="button" class="btn btn--outline" data-on-map="' + s.id + '">' + ic('pin') + 'На карте</button>' : '<button type="button" class="btn btn--outline" data-on-map="' + s.id + '">' + ic('map') + 'Карта</button>') + '</div></article>';
+          '<a class="btn btn--outline btn--block mt-16" href="' + routeUrl(s) + '" target="_blank" rel="noopener" aria-label="Маршрут в 2ГИС: ' + esc(s.name) + '">' + ic('route') + 'Маршрут</a></article>';
       }).join('') + '</div>';
     return {
       title: 'Магазины', html: html,
       mount: function (el, ctx) {
         ctx.on(el, 'click', function (e) {
-          var m = e.target.closest('[data-mode]'), c = e.target.closest('[data-city]'), om = e.target.closest('[data-on-map]');
+          var m = e.target.closest('[data-mode]');
           if (m) { storesMode = m.getAttribute('data-mode'); refresh(); }
-          else if (c) { S.city = c.getAttribute('data-city'); mapStore = null; save(); refresh(); }
-          else if (om) { storesMode = 'map'; mapStore = om.getAttribute('data-on-map'); render({ force: true }); }
         });
       }
     };
@@ -1683,14 +1675,14 @@
   }
 
   /* ================= Настройки ================= */
-  var NOTIF = [['drops', 'Новые дропы', 'Когда открывается голосование'], ['threshold', 'Порог набран', 'Когда модель набирает брони'], ['points', 'Баллы начислены', 'После проверки сданной вещи'], ['shelf', 'Новое на Полке', 'Вещи в вашем городе']];
+  var NOTIF = [['drops', 'Новые дропы', 'Когда открывается голосование'], ['threshold', 'Порог набран', 'Когда модель набирает брони'], ['points', 'Баллы начислены', 'После проверки сданной вещи'], ['shelf', 'Новое на Полке', 'Свежие вещи в магазинах Актобе']];
   function vSettings() {
     var html = topbar('Настройки', { back: 'profile' }) +
       '<div class="pp"><h2 class="label">Уведомления</h2><div class="list list--black mt-8">' + NOTIF.map(function (n) {
         return '<div class="switch-row"><span id="nl-' + n[0] + '"><span class="row__title">' + n[1] + '</span><span class="row__sub">' + n[2] + '</span></span>' +
           '<button type="button" class="switch" role="switch" aria-checked="' + !!S.notif[n[0]] + '" aria-labelledby="nl-' + n[0] + '" data-notif="' + n[0] + '"></button></div>';
       }).join('') + '</div>' +
-      '<h2 class="label mt-40">Город</h2><div class="list list--black mt-8"><button type="button" class="row" data-city-pick><span class="row__main"><span class="row__title">' + esc(S.city) + '</span><span class="row__sub">Ближайший бокс и магазины</span></span><span class="row__end">Изменить' + ic('chevron-right') + '</span></button></div>' +
+      '<h2 class="label mt-40">Город</h2><div class="list list--black mt-8"><a class="row" href="#/stores">' + ic('pin') + '<span class="row__main"><span class="row__title">Актобе</span><span class="row__sub">' + D.stores.length + ' ' + plural(D.stores.length, 'бокс', 'бокса', 'боксов') + ' приёма · ежедневно 10:00–22:00</span></span>' + ic('chevron-right') + '</a></div>' +
       '<h2 class="label mt-40">Аккаунт</h2><div class="list list--black mt-8"><div class="row"><span class="row__main"><span class="row__title">Телефон</span><span class="row__sub">' + prettyPhone(S.user.phone) + '</span></span></div>' +
       '<button type="button" class="row" data-logout>' + ic('logout') + '<span class="row__main"><span class="row__title">Выйти</span></span></button></div>' +
       '<h2 class="label mt-40">Приложение</h2><div class="list list--black mt-8">' +
@@ -1708,17 +1700,6 @@
             save();
             n.setAttribute('aria-checked', String(S.notif[k]));
             haptic();
-            return;
-          }
-          if (e.target.closest('[data-city-pick]')) {
-            openSheet({
-              title: 'Город',
-              html: '<fieldset><legend class="vh">Город</legend>' + D.cities.map(function (c) {
-                var on = c === S.city;
-                return '<label class="opt' + (on ? ' is-checked' : '') + '"><span>' + esc(c) + '</span><input type="radio" class="vh" name="city" value="' + esc(c) + '"' + (on ? ' checked' : '') + '><span class="opt__box">' + ic('check') + '</span></label>';
-              }).join('') + '</fieldset>',
-              onOpen: function (panel) { bindOpts(panel, function (inp) { S.city = inp.value; save(); setTimeout(function () { closeSheet(refresh); }, reduced() ? 0 : 160); }); }
-            });
             return;
           }
           if (e.target.closest('[data-logout]')) {
@@ -1765,7 +1746,8 @@
   var EX_TYPES = { transfer: 'Перевод', swap: 'Обмен', buy: 'Покупка' }, exSel = {};
   function exOffer(item, type) { for (var i = 0; i < item.offers.length; i++) if (item.offers[i].type === type) return item.offers[i]; return item.offers[0]; }
   function exBest(item) { for (var i = 0; i < item.offers.length; i++) if (item.offers[i].best) return item.offers[i]; return item.offers[0]; }
-  function exDetail(o) { return '<b>' + EX_TYPES[o.type] + ' · ' + esc(o.partner) + ', ' + esc(o.city) + '.</b> ' + esc(o.note) + '. Шанс продажи — ' + o.chance + '%.'; }
+  function exShort(o) { for (var i = 0; i < D.stores.length; i++) if (D.stores[i].name === o.partner) return D.stores[i].short; return o.partner; }
+  function exDetail(o) { return '<b>' + EX_TYPES[o.type] + ' · ' + esc(o.partner) + '.</b> ' + esc(o.note) + '. Шанс продажи — ' + o.chance + '%.'; }
   function vExchange() {
     var ex = D.exchange, totalQty = 0, doneQty = 0;
     ex.items.forEach(function (it) { totalQty += it.qty; if (S.exchange[it.id]) doneQty += it.qty; });
@@ -1781,7 +1763,7 @@
           '<p class="small muted mt-4">' + it.qty + ' шт. · ' + days(it.days) + ' без продаж</p><p class="price mt-4">' + money(it.price) + '</p></div></div>';
         if (deal) {
           var o = exOffer(it, deal.type);
-          return '<article class="ex">' + head + '<p class="ex__done mt-16">' + ic('check') + 'Сделка подтверждена</p><p class="small">' + EX_TYPES[o.type] + ' · ' + esc(o.partner) + ', ' + esc(o.city) + ' · шанс ' + o.chance + '%</p>' +
+          return '<article class="ex">' + head + '<p class="ex__done mt-16">' + ic('check') + 'Сделка подтверждена</p><p class="small">' + EX_TYPES[o.type] + ' · ' + esc(o.partner) + ' · шанс ' + o.chance + '%</p>' +
             '<button type="button" class="textbtn textbtn--u mt-8" data-ex-cancel="' + it.id + '">Отменить сделку</button></article>';
         }
         var sel = exSel[it.id] || exBest(it).type;
@@ -1789,7 +1771,7 @@
           '<fieldset class="ex__offers"><legend class="vh">Варианты сделки: ' + esc(it.name) + '</legend>' + it.offers.map(function (o) {
             var on = o.type === sel;
             return '<label class="ex__offer' + (on ? ' is-checked' : '') + '"><input type="radio" class="vh" name="ex-' + it.id + '" value="' + o.type + '"' + (on ? ' checked' : '') + '>' +
-              (o.best ? '<span class="ex__ai" title="Рекомендация AI">AI</span>' : '') + '<span class="label">' + EX_TYPES[o.type] + '</span><span class="small">' + esc(o.city) + '</span><b>' + o.chance + '%</b></label>';
+              (o.best ? '<span class="ex__ai" title="Рекомендация AI">AI</span>' : '') + '<span class="label">' + EX_TYPES[o.type] + '</span><span class="small">' + esc(exShort(o)) + '</span><b>' + o.chance + '%</b></label>';
           }).join('') + '</fieldset>' +
           '<p class="ex__detail" data-ex-detail="' + it.id + '">' + exDetail(exOffer(it, sel)) + '</p>' +
           '<button type="button" class="btn btn--block" data-ex-confirm="' + it.id + '">Подтвердить сделку</button></article>';
@@ -1809,7 +1791,7 @@
             var id = c.getAttribute('data-ex-confirm'), it = byId(ex.items, id), o = exOffer(it, exSel[id] || exBest(it).type);
             openSheet({
               title: 'Подтвердить сделку?',
-              html: '<dl class="list">' + kv('Вещь', esc(it.name)) + kv('Количество', it.qty + ' шт.') + kv('Тип', EX_TYPES[o.type]) + kv('Партнёр', esc(o.partner) + ', ' + esc(o.city)) + kv('Шанс продажи', o.chance + '%', 'kv--total') + '</dl>' +
+              html: '<dl class="list">' + kv('Вещь', esc(it.name)) + kv('Количество', it.qty + ' шт.') + kv('Тип', EX_TYPES[o.type]) + kv('Партнёр', esc(o.partner)) + kv('Шанс продажи', o.chance + '%', 'kv--total') + '</dl>' +
                 '<p class="small muted mt-16">' + esc(o.note) + '. Партнёр получит запрос и ответит в течение дня.</p>',
               foot: '<button type="button" class="btn btn--outline" data-sheet-close>Назад</button><button type="button" class="btn" data-yes>Подтвердить</button>',
               onOpen: function (panel) {

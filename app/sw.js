@@ -4,7 +4,7 @@
  * Страницы: сначала сеть, при офлайне — кэш. Статика: сначала кэш, затем сеть с докэшированием.
  * При изменении файлов увеличьте VERSION.
  */
-var VERSION = 'ss-v1';
+var VERSION = 'ss-v2';
 var CORE = VERSION + '-core';
 var RUNTIME = VERSION + '-runtime';
 

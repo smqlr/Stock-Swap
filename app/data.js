@@ -60,16 +60,17 @@ window.SS_DATA = (function () {
 
   var notAccepted = ['Нижнее бельё', 'Купальники', 'Вещи с пятнами и дырами'];
 
+  /* Боксы приёма в Актобе. km — демо-расстояние до покупателя (в продакшене — по геолокации). */
   var stores = [
-    { id: 'mega-almaty', city: 'Алматы', name: 'ТРЦ Mega Alma-Ata', short: 'ТРЦ Mega', address: 'ул. Розыбакиева, 247А', spot: '1 этаж, у кассы', hours: '10:00–22:00', lat: 43.2016, lon: 76.8921, km: 1.2 },
-    { id: 'dostyk', city: 'Алматы', name: 'ТРЦ Dostyk Plaza', short: 'Dostyk Plaza', address: 'мкр. Самал-2, 111', spot: '2 этаж, у кассы', hours: '10:00–22:00', lat: 43.2331, lon: 76.9566, km: 4.8 },
-    { id: 'keruen', city: 'Астана', name: 'ТРЦ Keruen', short: 'Keruen', address: 'ул. Достык, 9', spot: '1 этаж, у кассы', hours: '10:00–22:00', lat: 51.1283, lon: 71.4246, km: 2.1 },
-    { id: 'silkway', city: 'Астана', name: 'ТРЦ Mega Silk Way', short: 'Mega Silk Way', address: 'пр. Кабанбай батыра, 62', spot: '2 этаж, у кассы', hours: '10:00–22:00', lat: 51.0889, lon: 71.4068, km: 5.6 },
-    { id: 'citymall', city: 'Караганда', name: 'ТРЦ City Mall', short: 'City Mall', address: 'ул. Бухар-жырау, 59/2', spot: '1 этаж, у кассы', hours: '10:00–22:00', lat: 49.8031, lon: 73.0881, km: 1.9 },
-    { id: 'megaplanet', city: 'Шымкент', name: 'ТРЦ Mega Planet', short: 'Mega Planet', address: 'пр. Тауке хана, 35', spot: '1 этаж, у кассы', hours: '10:00–22:00', lat: 42.3169, lon: 69.5961, km: 3.4, isNew: true }
+    { id: 'keruen-city', city: 'Актобе', name: 'ТРЦ Keruen City', short: 'Keruen City', address: 'ул. Маметовой, 4', spot: '1 этаж, у кассы', hours: '10:00–22:00', km: 1.4 },
+    { id: 'tsum', city: 'Актобе', name: 'ТЦ ЦУМ', short: 'ЦУМ', address: 'пр. Алии Молдагуловой, 30', spot: '1 этаж, у кассы', hours: '10:00–22:00', km: 2.1 },
+    { id: 'city-sc', city: 'Актобе', name: 'ТЦ CITY Shopping Center', short: 'CITY', address: '12-й мкр., 21Л', spot: '1 этаж, у кассы', hours: '10:00–22:00', km: 2.6 },
+    { id: 'aqtobe-mall', city: 'Актобе', name: 'ТРК Aqtobe Mall', short: 'Aqtobe Mall', address: 'пр. Санкибай батыра, 14Д', spot: '2 этаж, у кассы', hours: '10:00–22:00', km: 3.2, isNew: true }
   ];
 
-  var cities = ['Алматы', 'Астана', 'Караганда', 'Шымкент'];
+  var cities = ['Актобе'];
+  /* Карта города для экрана «Магазины» (OpenStreetMap, без меток). */
+  var cityMap = { name: 'Актобе', bbox: '57.1300,50.2500,57.2800,50.3150' };
 
   var drops = [
     { id: 'trench', name: 'Тренч песочный', price: 15900, threshold: 15, count: 14, votes: 212, img: img('drop-trench'), alt: 'Песочный тренч с поясом', note: 'Хлопок с водоотталкивающей пропиткой. Пояс, двубортная застёжка.' },
@@ -120,17 +121,17 @@ window.SS_DATA = (function () {
     };
   }
   var shelf = [
-    shelfItem('bomber', 'Бомбер терракотовый', 12900, 'outer', ['XS', 'S', 'M', 'L', 'XL'], ['S', 'M', 'L'], 'mega-almaty', 112, 'Полиэстер 100%. Подкладка — вискоза.', 'Терракотовый бомбер на вешалке', 1),
-    shelfItem('leather', 'Косуха чёрная', 24900, 'outer', ['XS', 'S', 'M', 'L'], ['XS', 'S', 'M'], 'keruen', 140, 'Экокожа. Подкладка — вискоза 100%.', 'Чёрная кожаная косуха на белой ткани', 2),
-    shelfItem('denimdress', 'Платье-рубашка деним', 11900, 'dresses', ['XS', 'S', 'M', 'L'], ['XS', 'S', 'M'], 'silkway', 98, 'Хлопок 100%.', 'Джинсовое платье-рубашка на модели', 3),
-    shelfItem('joggers', 'Брюки-джоггеры пудровые', 8900, 'trousers', ['XS', 'S', 'M', 'L'], ['S', 'M', 'L'], 'citymall', 121, 'Вискоза 70%, лён 30%.', 'Пудровые брюки-джоггеры на модели', 4),
-    shelfItem('jumpsuit', 'Комбинезон хаки', 9900, 'dresses', ['XS', 'S', 'M', 'L'], ['S', 'M'], 'mega-almaty', 105, 'Вискоза 100%.', 'Комбинезон цвета хаки с поясом', 5),
-    shelfItem('poncho', 'Пончо вязаное', 10900, 'knit', ['ONE SIZE'], ['ONE SIZE'], 'megaplanet', 133, 'Хлопок 80%, акрил 20%.', 'Вязаное пончо молочного цвета на вешалке', 6),
-    shelfItem('backpack', 'Рюкзак кожаный', 19900, 'bags', ['ONE SIZE'], ['ONE SIZE'], 'keruen', 147, 'Натуральная кожа. Подкладка — хлопок.', 'Коричневый кожаный рюкзак', 7),
-    shelfItem('dotshirt', 'Рубашка деним в горошек', 7900, 'shirts', ['S', 'M', 'L', 'XL'], ['S', 'M', 'L', 'XL'], 'dostyk', 118, 'Хлопок 100%.', 'Джинсовая рубашка в мелкий горошек', 8),
-    shelfItem('shorts', 'Шорты деним', 5900, 'trousers', ['XS', 'S', 'M', 'L'], ['XS', 'S', 'M', 'L'], 'mega-almaty', 92, 'Хлопок 100%.', 'Светлые джинсовые шорты', 9),
-    shelfItem('tote', 'Сумка-шопер', 4900, 'bags', ['ONE SIZE'], ['ONE SIZE'], 'dostyk', 101, 'Плотный крафт, ручки — хлопок.', 'Шопер из крафта на сером фоне', 10),
-    shelfItem('tee', 'Футболка меланж', 3900, 'tees', ['S', 'M', 'L', 'XL'], ['M', 'L', 'XL'], 'citymall', 96, 'Хлопок 95%, эластан 5%.', 'Голубая футболка меланж на вешалке', 11)
+    shelfItem('bomber', 'Бомбер терракотовый', 12900, 'outer', ['XS', 'S', 'M', 'L', 'XL'], ['S', 'M', 'L'], 'keruen-city', 112, 'Полиэстер 100%. Подкладка — вискоза.', 'Терракотовый бомбер на вешалке', 1),
+    shelfItem('leather', 'Косуха чёрная', 24900, 'outer', ['XS', 'S', 'M', 'L'], ['XS', 'S', 'M'], 'aqtobe-mall', 140, 'Экокожа. Подкладка — вискоза 100%.', 'Чёрная кожаная косуха на белой ткани', 2),
+    shelfItem('denimdress', 'Платье-рубашка деним', 11900, 'dresses', ['XS', 'S', 'M', 'L'], ['XS', 'S', 'M'], 'city-sc', 98, 'Хлопок 100%.', 'Джинсовое платье-рубашка на модели', 3),
+    shelfItem('joggers', 'Брюки-джоггеры пудровые', 8900, 'trousers', ['XS', 'S', 'M', 'L'], ['S', 'M', 'L'], 'tsum', 121, 'Вискоза 70%, лён 30%.', 'Пудровые брюки-джоггеры на модели', 4),
+    shelfItem('jumpsuit', 'Комбинезон хаки', 9900, 'dresses', ['XS', 'S', 'M', 'L'], ['S', 'M'], 'keruen-city', 105, 'Вискоза 100%.', 'Комбинезон цвета хаки с поясом', 5),
+    shelfItem('poncho', 'Пончо вязаное', 10900, 'knit', ['ONE SIZE'], ['ONE SIZE'], 'aqtobe-mall', 133, 'Хлопок 80%, акрил 20%.', 'Вязаное пончо молочного цвета на вешалке', 6),
+    shelfItem('backpack', 'Рюкзак кожаный', 19900, 'bags', ['ONE SIZE'], ['ONE SIZE'], 'aqtobe-mall', 147, 'Натуральная кожа. Подкладка — хлопок.', 'Коричневый кожаный рюкзак', 7),
+    shelfItem('dotshirt', 'Рубашка деним в горошек', 7900, 'shirts', ['S', 'M', 'L', 'XL'], ['S', 'M', 'L', 'XL'], 'city-sc', 118, 'Хлопок 100%.', 'Джинсовая рубашка в мелкий горошек', 8),
+    shelfItem('shorts', 'Шорты деним', 5900, 'trousers', ['XS', 'S', 'M', 'L'], ['XS', 'S', 'M', 'L'], 'keruen-city', 92, 'Хлопок 100%.', 'Светлые джинсовые шорты', 9),
+    shelfItem('tote', 'Сумка-шопер', 4900, 'bags', ['ONE SIZE'], ['ONE SIZE'], 'city-sc', 101, 'Плотный крафт, ручки — хлопок.', 'Шопер из крафта на сером фоне', 10),
+    shelfItem('tee', 'Футболка меланж', 3900, 'tees', ['S', 'M', 'L', 'XL'], ['M', 'L', 'XL'], 'tsum', 96, 'Хлопок 95%, эластан 5%.', 'Голубая футболка меланж на вешалке', 11)
   ];
 
   var stories = [
@@ -159,7 +160,7 @@ window.SS_DATA = (function () {
     {
       id: 'store', label: 'Новый магазин', cover: img('story-store'),
       slides: [
-        { img: img('story-store'), kicker: 'Шымкент', title: 'Новый бокс приёма', text: 'ТРЦ Mega Planet, пр. Тауке хана, 35. Ежедневно 10:00–22:00.', cta: { label: 'Все магазины', href: '#/stores' } }
+        { img: img('story-store'), kicker: 'Актобе', title: 'Новый бокс приёма', text: 'ТРК Aqtobe Mall, пр. Санкибай батыра, 14Д. 2 этаж, у кассы. Ежедневно 10:00–22:00.', cta: { label: 'Все магазины', href: '#/stores' } }
       ]
     }
   ];
@@ -171,47 +172,47 @@ window.SS_DATA = (function () {
   ];
 
   var exchange = {
-    store: 'ТРЦ Mega Alma-Ata',
+    store: 'ТРЦ Keruen City',
     illiquid: 18,
     items: [
       {
         id: 'ex-sweatshirt', name: 'Свитшот белый', qty: 21, days: 140, price: 8900, img: img('ex-sweatshirt'),
         offers: [
-          { type: 'transfer', city: 'Астана', partner: 'ТРЦ Keruen', chance: 84, note: 'Свитшоты там уходят за 16 дней', best: true },
-          { type: 'swap', city: 'Шымкент', partner: 'ТРЦ Mega Planet', chance: 66, note: 'Обмен на 18 пар прямых джинсов' },
-          { type: 'buy', city: 'Караганда', partner: 'ТРЦ City Mall', chance: 58, note: 'Выкуп партии по цене закупки' }
+          { type: 'transfer', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 84, note: 'Свитшоты там уходят за 16 дней', best: true },
+          { type: 'swap', city: 'Актобе', partner: 'ТЦ ЦУМ', chance: 66, note: 'Обмен на 18 пар прямых джинсов' },
+          { type: 'buy', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 58, note: 'Выкуп партии по цене закупки' }
         ]
       },
       {
         id: 'ex-turtleneck', name: 'Водолазка голубая', qty: 14, days: 112, price: 6900, img: img('ex-turtleneck'),
         offers: [
-          { type: 'transfer', city: 'Караганда', partner: 'ТРЦ City Mall', chance: 71, note: 'Высокий спрос на базовый трикотаж' },
-          { type: 'swap', city: 'Астана', partner: 'ТРЦ Mega Silk Way', chance: 79, note: 'Обмен на 12 футболок оверсайз', best: true },
-          { type: 'buy', city: 'Шымкент', partner: 'ТРЦ Mega Planet', chance: 52, note: 'Выкуп со скидкой 10%' }
+          { type: 'transfer', city: 'Актобе', partner: 'ТЦ ЦУМ', chance: 71, note: 'Высокий спрос на базовый трикотаж' },
+          { type: 'swap', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 79, note: 'Обмен на 12 футболок оверсайз', best: true },
+          { type: 'buy', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 52, note: 'Выкуп со скидкой 10%' }
         ]
       },
       {
         id: 'ex-blouse', name: 'Блузка с бантом', qty: 9, days: 131, price: 9900, img: img('ex-blouse'),
         offers: [
-          { type: 'transfer', city: 'Астана', partner: 'ТРЦ Keruen', chance: 63, note: 'Офисный стиль в топе продаж' },
-          { type: 'swap', city: 'Алматы', partner: 'ТРЦ Dostyk Plaza', chance: 58, note: 'Обмен на 7 юбок миди' },
-          { type: 'buy', city: 'Шымкент', partner: 'ТРЦ Mega Planet', chance: 74, note: 'Готовы выкупить всю партию', best: true }
+          { type: 'transfer', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 63, note: 'Офисный стиль в топе продаж' },
+          { type: 'swap', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 58, note: 'Обмен на 7 юбок миди' },
+          { type: 'buy', city: 'Актобе', partner: 'ТЦ ЦУМ', chance: 74, note: 'Готовы выкупить всю партию', best: true }
         ]
       },
       {
         id: 'ex-tote', name: 'Сумка-тоут чёрная', qty: 7, days: 96, price: 14900, img: img('ex-tote'),
         offers: [
-          { type: 'transfer', city: 'Шымкент', partner: 'ТРЦ Mega Planet', chance: 69, note: 'Новый магазин — пустая полка аксессуаров', best: true },
-          { type: 'swap', city: 'Караганда', partner: 'ТРЦ City Mall', chance: 55, note: 'Обмен на 9 рюкзаков' },
-          { type: 'buy', city: 'Астана', partner: 'ТРЦ Keruen', chance: 47, note: 'Выкуп со скидкой 15%' }
+          { type: 'transfer', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 69, note: 'Новый магазин — пустая полка аксессуаров', best: true },
+          { type: 'swap', city: 'Актобе', partner: 'ТЦ ЦУМ', chance: 55, note: 'Обмен на 9 рюкзаков' },
+          { type: 'buy', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 47, note: 'Выкуп со скидкой 15%' }
         ]
       },
       {
         id: 'ex-bag', name: 'Сумка кроко', qty: 5, days: 103, price: 17900, img: img('ex-bag'),
         offers: [
-          { type: 'transfer', city: 'Астана', partner: 'ТРЦ Mega Silk Way', chance: 77, note: 'Модель в вишлистах 120 покупателей', best: true },
-          { type: 'swap', city: 'Алматы', partner: 'ТРЦ Dostyk Plaza', chance: 61, note: 'Обмен на 5 шоперов' },
-          { type: 'buy', city: 'Караганда', partner: 'ТРЦ City Mall', chance: 49, note: 'Выкуп по цене закупки' }
+          { type: 'transfer', city: 'Актобе', partner: 'ТЦ ЦУМ', chance: 77, note: 'Модель в вишлистах 120 покупателей', best: true },
+          { type: 'swap', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 61, note: 'Обмен на 5 шоперов' },
+          { type: 'buy', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 49, note: 'Выкуп по цене закупки' }
         ]
       }
     ]
@@ -232,32 +233,32 @@ window.SS_DATA = (function () {
       v: 1,
       onboarded: false,
       user: null,
-      city: 'Алматы',
+      city: 'Актобе',
       points: 1800,
       history: [
-        { id: 'h1', type: 'credit', amount: 600, title: 'Футболка · Отличное', note: 'ТРЦ Mega Alma-Ata', at: now - 1 * DAY },
-        { id: 'h2', type: 'credit', amount: 1300, title: 'Джинсы · Хорошее', note: 'ТРЦ Mega Alma-Ata', at: now - 3 * DAY },
-        { id: 'h3', type: 'debit', amount: 950, title: 'Полка −40%: Сумка-шопер', note: 'ТРЦ Dostyk Plaza', at: now - 10 * DAY },
-        { id: 'h4', type: 'credit', amount: 850, title: 'Свитер · Хорошее', note: 'ТРЦ Dostyk Plaza', at: now - 14 * DAY }
+        { id: 'h1', type: 'credit', amount: 600, title: 'Футболка · Отличное', note: 'ТРЦ Keruen City', at: now - 1 * DAY },
+        { id: 'h2', type: 'credit', amount: 1300, title: 'Джинсы · Хорошее', note: 'ТРЦ Keruen City', at: now - 3 * DAY },
+        { id: 'h3', type: 'debit', amount: 950, title: 'Полка −40%: Сумка-шопер', note: 'ТЦ CITY Shopping Center', at: now - 10 * DAY },
+        { id: 'h4', type: 'credit', amount: 850, title: 'Свитер · Хорошее', note: 'ТЦ CITY Shopping Center', at: now - 14 * DAY }
       ],
       weekly: { key: null, count: 2 },
       items: [
-        { id: 'i1', cat: 'tees', category: 'Футболка', brand: 'Uniqlo', condition: 'Отличное', points: 600, photo: img('cat-tees').s, status: 'credited', store: 'mega-almaty', code: '318274', at: now - 1 * DAY },
-        { id: 'i2', cat: 'jeans', category: 'Джинсы', brand: 'Levi’s', condition: 'Хорошее', points: 1300, photo: img('cat-jeans').s, status: 'credited', store: 'mega-almaty', code: '904152', at: now - 3 * DAY },
-        { id: 'i3', cat: 'knit', category: 'Свитер', brand: 'Massimo Dutti', condition: 'Хорошее', points: 850, photo: img('cat-knit').s, status: 'credited', store: 'dostyk', code: '552781', at: now - 14 * DAY }
+        { id: 'i1', cat: 'tees', category: 'Футболка', brand: 'Uniqlo', condition: 'Отличное', points: 600, photo: img('cat-tees').s, status: 'credited', store: 'keruen-city', code: '318274', at: now - 1 * DAY },
+        { id: 'i2', cat: 'jeans', category: 'Джинсы', brand: 'Levi’s', condition: 'Хорошее', points: 1300, photo: img('cat-jeans').s, status: 'credited', store: 'keruen-city', code: '904152', at: now - 3 * DAY },
+        { id: 'i3', cat: 'knit', category: 'Свитер', brand: 'Massimo Dutti', condition: 'Хорошее', points: 850, photo: img('cat-knit').s, status: 'credited', store: 'city-sc', code: '552781', at: now - 14 * DAY }
       ],
       drops: drops.reduce(function (acc, d) { acc[d.id] = { count: d.count, votes: d.votes, voted: false }; return acc; }, {}),
       dropsDeadline: now + dropWindowMs,
       dropsDemo: false,
       bookings: [
-        { id: 'b0', dropId: null, name: 'Кардиган оверсайз', img: img('arch-knit').s, size: 'M', price: 12900, deposit: 2580, rest: 10320, status: 'ready', code: 'SSK7M2Q', store: 'mega-almaty', at: now - 20 * DAY }
+        { id: 'b0', dropId: null, name: 'Кардиган оверсайз', img: img('arch-knit').s, size: 'M', price: 12900, deposit: 2580, rest: 10320, status: 'ready', code: 'SSK7M2Q', store: 'keruen-city', at: now - 20 * DAY }
       ],
       reserved: [],
       storiesSeen: {},
       notifications: [
         { id: 'n1', title: 'Порог набран', text: 'Худи оверсайз: 20 / 20 броней — партия заказана.', at: now - 2 * 3600e3, read: false, href: '#/drops' },
         { id: 'n2', title: 'Баллы начислены', text: '+600 баллов за футболку. Баланс — 1 800 баллов.', at: now - 1 * DAY, read: false, href: '#/history' },
-        { id: 'n3', title: 'Новый бокс в Шымкенте', text: 'ТРЦ Mega Planet принимает вещи с сегодняшнего дня.', at: now - 3 * DAY, read: true, href: '#/stores' }
+        { id: 'n3', title: 'Новый бокс в Aqtobe Mall', text: 'Принимаем вещи на 2 этаже, у кассы. Ежедневно 10:00–22:00.', at: now - 3 * DAY, read: true, href: '#/stores' }
       ],
       notif: { drops: true, threshold: true, points: true, shelf: false },
       exchange: {}
@@ -265,7 +266,7 @@ window.SS_DATA = (function () {
   }
 
   return {
-    config: config, rules: rules, categories: categories, notAccepted: notAccepted, stores: stores, cities: cities,
+    config: config, rules: rules, categories: categories, notAccepted: notAccepted, stores: stores, cities: cities, cityMap: cityMap,
     drops: drops, dropWindowMs: dropWindowMs, archive: archive, shelf: shelf, shelfCategories: shelfCategories,
     priceRanges: priceRanges, sorts: sorts, stories: stories, onboarding: onboarding, exchange: exchange, faq: faq,
     seed: seed, img: img
