@@ -57,17 +57,12 @@ window.SS_DATA = (function () {
 
   var notAccepted = ['Нижнее бельё', 'Купальники', 'Вещи с пятнами и дырами'];
 
-  /* Боксы приёма в Актобе: торговые центры и торговые дома. Этаж, место бокса и часы — демо, уточните.
+  /* Боксы приёма в Актобе: три торговых центра. Этаж, место бокса и часы — демо, уточните.
      km — демо-расстояние до покупателя (в продакшене — по геолокации). */
   var stores = [
     { id: 'keruen-city', city: 'Актобе', name: 'ТРЦ Keruen City', short: 'Keruen City', address: 'ул. Маметовой, 4', spot: '1 этаж, у кассы', hours: '10:00–22:00', km: 1.4 },
-    { id: 'tsum', city: 'Актобе', name: 'ТЦ ЦУМ', short: 'ЦУМ', address: 'пр. Алии Молдагуловой, 30', spot: '1 этаж, у кассы', hours: '10:00–22:00', km: 2.1 },
     { id: 'city-sc', city: 'Актобе', name: 'ТЦ CITY Shopping Center', short: 'CITY', address: '12-й мкр., 21Л', spot: '1 этаж, у кассы', hours: '10:00–22:00', km: 2.6 },
-    { id: 'aqtobe-mall', city: 'Актобе', name: 'ТРК Aqtobe Mall', short: 'Aqtobe Mall', address: 'пр. Санкибай батыра, 14Д', spot: '2 этаж, у кассы', hours: '10:00–22:00', km: 3.2, isNew: true },
-    { id: 'kenes', city: 'Актобе', name: 'ТД Кенес', short: 'Кенес', address: 'пр. Алии Молдагуловой, 36/1', spot: '1 этаж, у входа', hours: '10:00–20:00', km: 2.2 },
-    { id: 'aray', city: 'Актобе', name: 'ТД Арай 2', short: 'Арай 2', address: 'ул. Тахауи Ахтанова, 48', spot: '1 этаж, у входа', hours: '10:00–20:00', km: 3.6 },
-    { id: 'zhanar', city: 'Актобе', name: 'ТД Жанар', short: 'Жанар', address: 'ул. Есет батыра, 105', spot: '1 этаж, у входа', hours: '10:00–20:00', km: 3.9 },
-    { id: 'shygys', city: 'Актобе', name: 'ТД Мега Шыгыс', short: 'Шыгыс', address: 'ул. Кунаева, 208', spot: '1 этаж, у входа', hours: '10:00–20:00', km: 4.1 }
+    { id: 'aqtobe-mall', city: 'Актобе', name: 'ТРК Aqtobe Mall', short: 'Aqtobe Mall', address: 'пр. Санкибай батыра, 14Д', spot: '2 этаж, у кассы', hours: '10:00–22:00', km: 3.2, isNew: true }
   ];
 
   var cities = ['Актобе'];
@@ -126,14 +121,14 @@ window.SS_DATA = (function () {
     shelfItem('bomber', 'Бомбер терракотовый', 12900, 'outer', ['XS', 'S', 'M', 'L', 'XL'], ['S', 'M', 'L'], 'keruen-city', 112, 'Полиэстер 100%. Подкладка — вискоза.', 'Терракотовый бомбер на вешалке', 1),
     shelfItem('leather', 'Косуха чёрная', 24900, 'outer', ['XS', 'S', 'M', 'L'], ['XS', 'S', 'M'], 'aqtobe-mall', 140, 'Экокожа. Подкладка — вискоза 100%.', 'Чёрная кожаная косуха на белой ткани', 2),
     shelfItem('denimdress', 'Платье-рубашка деним', 11900, 'dresses', ['XS', 'S', 'M', 'L'], ['XS', 'S', 'M'], 'city-sc', 98, 'Хлопок 100%.', 'Джинсовое платье-рубашка на модели', 3),
-    shelfItem('joggers', 'Брюки-джоггеры пудровые', 8900, 'trousers', ['XS', 'S', 'M', 'L'], ['S', 'M', 'L'], 'tsum', 121, 'Вискоза 70%, лён 30%.', 'Пудровые брюки-джоггеры на модели', 4),
+    shelfItem('joggers', 'Брюки-джоггеры пудровые', 8900, 'trousers', ['XS', 'S', 'M', 'L'], ['S', 'M', 'L'], 'city-sc', 121, 'Вискоза 70%, лён 30%.', 'Пудровые брюки-джоггеры на модели', 4),
     shelfItem('jumpsuit', 'Комбинезон хаки', 9900, 'dresses', ['XS', 'S', 'M', 'L'], ['S', 'M'], 'keruen-city', 105, 'Вискоза 100%.', 'Комбинезон цвета хаки с поясом', 5),
     shelfItem('poncho', 'Пончо вязаное', 10900, 'knit', ['ONE SIZE'], ['ONE SIZE'], 'aqtobe-mall', 133, 'Хлопок 80%, акрил 20%.', 'Вязаное пончо молочного цвета на вешалке', 6),
     shelfItem('backpack', 'Рюкзак кожаный', 19900, 'bags', ['ONE SIZE'], ['ONE SIZE'], 'aqtobe-mall', 147, 'Натуральная кожа. Подкладка — хлопок.', 'Коричневый кожаный рюкзак', 7),
     shelfItem('dotshirt', 'Рубашка деним в горошек', 7900, 'shirts', ['S', 'M', 'L', 'XL'], ['S', 'M', 'L', 'XL'], 'city-sc', 118, 'Хлопок 100%.', 'Джинсовая рубашка в мелкий горошек', 8),
     shelfItem('shorts', 'Шорты деним', 5900, 'trousers', ['XS', 'S', 'M', 'L'], ['XS', 'S', 'M', 'L'], 'keruen-city', 92, 'Хлопок 100%.', 'Светлые джинсовые шорты', 9),
     shelfItem('tote', 'Сумка-шопер', 4900, 'bags', ['ONE SIZE'], ['ONE SIZE'], 'city-sc', 101, 'Плотный крафт, ручки — хлопок.', 'Шопер из крафта на сером фоне', 10),
-    shelfItem('tee', 'Футболка меланж', 3900, 'tees', ['S', 'M', 'L', 'XL'], ['M', 'L', 'XL'], 'tsum', 96, 'Хлопок 95%, эластан 5%.', 'Голубая футболка меланж на вешалке', 11)
+    shelfItem('tee', 'Футболка меланж', 3900, 'tees', ['S', 'M', 'L', 'XL'], ['M', 'L', 'XL'], 'keruen-city', 96, 'Хлопок 95%, эластан 5%.', 'Голубая футболка меланж на вешалке', 11)
   ];
 
   var stories = [
@@ -168,7 +163,7 @@ window.SS_DATA = (function () {
   ];
 
   var onboarding = [
-    { img: img('sell'), num: '01', title: 'Сдай', text: 'Сфотографируй старую вещь — AI оценит её за пару секунд. Отнеси в бокс в любом из 8 ТЦ и торговых домов Актобе.' },
+    { img: img('sell'), num: '01', title: 'Сдай', text: 'Сфотографируй старую вещь — AI оценит её за пару секунд. Отнеси в бокс у кассы — в Keruen City, CITY или Aqtobe Mall.' },
     { img: img('onb-2'), num: '02', title: 'Получи баллы', text: 'Баллы тратятся на Полке −40%: 1 балл = 1,5 ₸, до 40% цены вещи.' },
     { img: img('onb-3'), num: '03', title: 'Выбирай дропы', text: 'Голосуй, какие модели привезти, и бронируй с депозитом 20%.' }
   ];
@@ -181,14 +176,14 @@ window.SS_DATA = (function () {
         id: 'ex-sweatshirt', name: 'Свитшот белый', qty: 21, days: 140, price: 8900, img: img('ex-sweatshirt'),
         offers: [
           { type: 'transfer', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 84, note: 'Свитшоты там уходят за 16 дней', best: true },
-          { type: 'swap', city: 'Актобе', partner: 'ТЦ ЦУМ', chance: 66, note: 'Обмен на 18 пар прямых джинсов' },
+          { type: 'swap', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 66, note: 'Обмен на 18 пар прямых джинсов' },
           { type: 'buy', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 58, note: 'Выкуп партии по цене закупки' }
         ]
       },
       {
         id: 'ex-turtleneck', name: 'Водолазка голубая', qty: 14, days: 112, price: 6900, img: img('ex-turtleneck'),
         offers: [
-          { type: 'transfer', city: 'Актобе', partner: 'ТЦ ЦУМ', chance: 71, note: 'Высокий спрос на базовый трикотаж' },
+          { type: 'transfer', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 71, note: 'Высокий спрос на базовый трикотаж' },
           { type: 'swap', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 79, note: 'Обмен на 12 футболок оверсайз', best: true },
           { type: 'buy', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 52, note: 'Выкуп со скидкой 10%' }
         ]
@@ -198,23 +193,23 @@ window.SS_DATA = (function () {
         offers: [
           { type: 'transfer', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 63, note: 'Офисный стиль в топе продаж' },
           { type: 'swap', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 58, note: 'Обмен на 7 юбок миди' },
-          { type: 'buy', city: 'Актобе', partner: 'ТЦ ЦУМ', chance: 74, note: 'Готовы выкупить всю партию', best: true }
+          { type: 'buy', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 74, note: 'Готовы выкупить всю партию', best: true }
         ]
       },
       {
         id: 'ex-tote', name: 'Сумка-тоут чёрная', qty: 7, days: 96, price: 14900, img: img('ex-tote'),
         offers: [
           { type: 'transfer', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 69, note: 'Новый магазин — пустая полка аксессуаров', best: true },
-          { type: 'swap', city: 'Актобе', partner: 'ТД Мега Шыгыс', chance: 55, note: 'Обмен на 9 рюкзаков' },
+          { type: 'swap', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 55, note: 'Обмен на 9 рюкзаков' },
           { type: 'buy', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 47, note: 'Выкуп со скидкой 15%' }
         ]
       },
       {
         id: 'ex-bag', name: 'Сумка кроко', qty: 5, days: 103, price: 17900, img: img('ex-bag'),
         offers: [
-          { type: 'transfer', city: 'Актобе', partner: 'ТЦ ЦУМ', chance: 77, note: 'Модель в вишлистах 120 покупателей', best: true },
+          { type: 'transfer', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 77, note: 'Модель в вишлистах 120 покупателей', best: true },
           { type: 'swap', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 61, note: 'Обмен на 5 шоперов' },
-          { type: 'buy', city: 'Актобе', partner: 'ТД Кенес', chance: 49, note: 'Выкуп по цене закупки' }
+          { type: 'buy', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 49, note: 'Выкуп по цене закупки' }
         ]
       }
     ]

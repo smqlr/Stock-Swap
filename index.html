@@ -810,7 +810,7 @@ ul,ol{padding:0;list-style:none}
         <p class="label sec-head__label">04&nbsp;— Боксы приёма в&nbsp;Актобе</p>
         <h2 class="h2" id="storesTitle">Магазины</h2>
       </div>
-      <p class="sec-head__aside" data-reveal style="--d:1">Восемь торговых центров и&nbsp;торговых домов Актобе. Бокс приёма&nbsp;— у&nbsp;кассы или у&nbsp;входа, вещи принимаем в&nbsp;часы работы.</p>
+      <p class="sec-head__aside" data-reveal style="--d:1">Три торговых центра Актобе. Бокс приёма&nbsp;— у&nbsp;кассы, вещи принимаем в&nbsp;часы работы.</p>
     </div>
     <ul class="stores" id="storeList" data-reveal></ul>
     <p class="small muted stores-note" id="storesCount" aria-live="polite"></p>
@@ -842,11 +842,11 @@ ul,ol{padding:0;list-style:none}
           <div class="ai__head"><span class="label ai__label">AI · подсказка</span><span class="label muted">Пример</span></div>
           <div class="ai__item">
             <p class="pname">Пуховик чёрный · 12&nbsp;шт.</p>
-            <p class="small muted">Лежит 124 дня · ТЦ ЦУМ</p>
+            <p class="small muted">Лежит 124 дня · ТРЦ Keruen City</p>
           </div>
-          <div class="ai__row is-best"><span>Перевод в&nbsp;Keruen City</span><span class="ai__pct">82%</span><span class="ai__bar"><span data-progress="0.82"></span></span></div>
-          <div class="ai__row"><span>Обмен с&nbsp;Aqtobe Mall</span><span class="ai__pct">64%</span><span class="ai__bar"><span data-progress="0.64"></span></span></div>
-          <div class="ai__row"><span>Покупка магазином в&nbsp;CITY Shopping Center</span><span class="ai__pct">57%</span><span class="ai__bar"><span data-progress="0.57"></span></span></div>
+          <div class="ai__row is-best"><span>Перевод в&nbsp;Aqtobe Mall</span><span class="ai__pct">82%</span><span class="ai__bar"><span data-progress="0.82"></span></span></div>
+          <div class="ai__row"><span>Обмен с&nbsp;CITY Shopping Center</span><span class="ai__pct">64%</span><span class="ai__bar"><span data-progress="0.64"></span></span></div>
+          <div class="ai__row"><span>Покупка магазином в&nbsp;Aqtobe Mall</span><span class="ai__pct">57%</span><span class="ai__bar"><span data-progress="0.57"></span></span></div>
         </div>
       </div>
     </div>
@@ -1146,7 +1146,7 @@ ul,ol{padding:0;list-style:none}
           <label class="label" for="bizCity">Торговый центр</label>
           <div class="select-wrap">
             <select class="select" id="bizCity" name="mall">
-              <option>Keruen City</option><option>Aqtobe Mall</option><option>CITY Shopping Center</option><option>ЦУМ</option><option>ТД Кенес</option><option>ТД Арай 2</option><option>ТД Жанар</option><option>ТД Мега Шыгыс</option><option>Другой адрес в&nbsp;Актобе</option>
+              <option>Keruen City</option><option>Aqtobe Mall</option><option>CITY Shopping Center</option><option>Другой адрес в&nbsp;Актобе</option>
             </select>
             <svg class="ico ico--s" aria-hidden="true"><use href="#i-down"/></svg>
           </div>
@@ -1691,13 +1691,8 @@ var CONFIG = {
   /* ---------- Магазины ---------- */
   var STORES = [
     { name: 'ТРЦ Keruen City', address: 'ул. Маметовой, 4', spot: '1 этаж, у кассы', hours: '10:00–22:00' },
-    { name: 'ТЦ ЦУМ', address: 'пр. Алии Молдагуловой, 30', spot: '1 этаж, у кассы', hours: '10:00–22:00' },
     { name: 'ТЦ CITY Shopping Center', address: '12-й мкр., 21Л', spot: '1 этаж, у кассы', hours: '10:00–22:00' },
-    { name: 'ТРК Aqtobe Mall', address: 'пр. Санкибай батыра, 14Д', spot: '2 этаж, у кассы', hours: '10:00–22:00', isNew: true },
-    { name: 'ТД Кенес', address: 'пр. Алии Молдагуловой, 36/1', spot: '1 этаж, у входа', hours: '10:00–20:00' },
-    { name: 'ТД Арай 2', address: 'ул. Тахауи Ахтанова, 48', spot: '1 этаж, у входа', hours: '10:00–20:00' },
-    { name: 'ТД Жанар', address: 'ул. Есет батыра, 105', spot: '1 этаж, у входа', hours: '10:00–20:00' },
-    { name: 'ТД Мега Шыгыс', address: 'ул. Кунаева, 208', spot: '1 этаж, у входа', hours: '10:00–20:00' }
+    { name: 'ТРК Aqtobe Mall', address: 'пр. Санкибай батыра, 14Д', spot: '2 этаж, у кассы', hours: '10:00–22:00', isNew: true }
   ];
   function openStatus(hours) {
     // Казахстан живёт по UTC+5 (единый часовой пояс с 2024 года).
