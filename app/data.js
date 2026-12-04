@@ -176,40 +176,40 @@ window.SS_DATA = (function () {
         id: 'ex-sweatshirt', name: 'Свитшот белый', qty: 21, days: 140, price: 8900, img: img('ex-sweatshirt'),
         offers: [
           { type: 'transfer', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 84, note: 'Свитшоты там уходят за 16 дней', best: true },
-          { type: 'swap', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 66, note: 'Обмен на 18 пар прямых джинсов' },
-          { type: 'buy', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 58, note: 'Выкуп партии по цене закупки' }
+          { type: 'swap', city: 'Актобе', partner: 'Магазин-партнёр, ТЦ CITY Shopping Center', chance: 66, note: 'Обмен на 18 пар прямых джинсов' },
+          { type: 'buy', city: 'Актобе', partner: 'Магазин-партнёр, ТЦ CITY Shopping Center', chance: 58, note: 'Выкуп партии по цене закупки' }
         ]
       },
       {
         id: 'ex-turtleneck', name: 'Водолазка голубая', qty: 14, days: 112, price: 6900, img: img('ex-turtleneck'),
         offers: [
           { type: 'transfer', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 71, note: 'Высокий спрос на базовый трикотаж' },
-          { type: 'swap', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 79, note: 'Обмен на 12 футболок оверсайз', best: true },
-          { type: 'buy', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 52, note: 'Выкуп со скидкой 10%' }
+          { type: 'swap', city: 'Актобе', partner: 'Магазин-партнёр, ТЦ CITY Shopping Center', chance: 79, note: 'Обмен на 12 футболок оверсайз', best: true },
+          { type: 'buy', city: 'Актобе', partner: 'Магазин-партнёр, ТРК Aqtobe Mall', chance: 52, note: 'Выкуп со скидкой 10%' }
         ]
       },
       {
         id: 'ex-blouse', name: 'Блузка с бантом', qty: 9, days: 131, price: 9900, img: img('ex-blouse'),
         offers: [
           { type: 'transfer', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 63, note: 'Офисный стиль в топе продаж' },
-          { type: 'swap', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 58, note: 'Обмен на 7 юбок миди' },
-          { type: 'buy', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 74, note: 'Готовы выкупить всю партию', best: true }
+          { type: 'swap', city: 'Актобе', partner: 'Магазин-партнёр, ТРК Aqtobe Mall', chance: 58, note: 'Обмен на 7 юбок миди' },
+          { type: 'buy', city: 'Актобе', partner: 'Магазин-партнёр, ТЦ CITY Shopping Center', chance: 74, note: 'Готовы выкупить всю партию', best: true }
         ]
       },
       {
         id: 'ex-tote', name: 'Сумка-тоут чёрная', qty: 7, days: 96, price: 14900, img: img('ex-tote'),
         offers: [
           { type: 'transfer', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 69, note: 'Новый магазин — пустая полка аксессуаров', best: true },
-          { type: 'swap', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 55, note: 'Обмен на 9 рюкзаков' },
-          { type: 'buy', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 47, note: 'Выкуп со скидкой 15%' }
+          { type: 'swap', city: 'Актобе', partner: 'Магазин-партнёр, ТЦ CITY Shopping Center', chance: 55, note: 'Обмен на 9 рюкзаков' },
+          { type: 'buy', city: 'Актобе', partner: 'Магазин-партнёр, ТЦ CITY Shopping Center', chance: 47, note: 'Выкуп со скидкой 15%' }
         ]
       },
       {
         id: 'ex-bag', name: 'Сумка кроко', qty: 5, days: 103, price: 17900, img: img('ex-bag'),
         offers: [
           { type: 'transfer', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 77, note: 'Модель в вишлистах 120 покупателей', best: true },
-          { type: 'swap', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 61, note: 'Обмен на 5 шоперов' },
-          { type: 'buy', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 49, note: 'Выкуп по цене закупки' }
+          { type: 'swap', city: 'Актобе', partner: 'Магазин-партнёр, ТЦ CITY Shopping Center', chance: 61, note: 'Обмен на 5 шоперов' },
+          { type: 'buy', city: 'Актобе', partner: 'Магазин-партнёр, ТРК Aqtobe Mall', chance: 49, note: 'Выкуп по цене закупки' }
         ]
       }
     ]

@@ -1736,7 +1736,14 @@
   var EX_TYPES = { transfer: 'Перевод', swap: 'Обмен', buy: 'Покупка' }, exSel = {};
   function exOffer(item, type) { for (var i = 0; i < item.offers.length; i++) if (item.offers[i].type === type) return item.offers[i]; return item.offers[0]; }
   function exBest(item) { for (var i = 0; i < item.offers.length; i++) if (item.offers[i].best) return item.offers[i]; return item.offers[0]; }
-  function exShort(o) { for (var i = 0; i < D.stores.length; i++) if (D.stores[i].name === o.partner) return D.stores[i].short; return o.partner; }
+  function exShort(o) {
+    for (var i = 0; i < D.stores.length; i++) {
+      var st = D.stores[i];
+      if (st.name === o.partner) return st.short;
+      if (o.partner.slice(-st.name.length) === st.name) return 'Партнёр · ' + st.short;
+    }
+    return o.partner;
+  }
   function exDetail(o) { return '<b>' + EX_TYPES[o.type] + ' · ' + esc(o.partner) + '.</b> ' + esc(o.note) + '. Шанс продажи — ' + o.chance + '%.'; }
   function vExchange() {
     var ex = D.exchange, totalQty = 0, doneQty = 0;
@@ -1744,7 +1751,7 @@
     var proj = Math.round(ex.illiquid - 8 * doneQty / totalQty);
     var html = topbar('Обмен', { back: 'profile' }) +
       '<div class="pp"><p class="label muted">Кабинет магазина · ' + esc(ex.store) + '</p><h2 class="t-h1 mt-8">Вещи лежат больше 90 дней</h2>' +
-      '<p class="label live mt-16">' + ic('sparkles', 'ico--s') + 'Рекомендации AI</p><p class="body muted mt-4">AI нашёл, где в сети на них есть спрос, и предлагает сделку: перевод в другой магазин, обмен или выкуп.</p>' +
+      '<p class="label live mt-16">' + ic('sparkles', 'ico--s') + 'Рекомендации AI</p><p class="body muted mt-4">AI нашёл, где на них есть спрос, и предлагает сделку: перевод в другой магазин сети, обмен или выкуп у магазина-партнёра.</p>' +
       '<div class="kpis mt-24"><div class="kpi"><p class="label">Неликвид</p><p class="kpi__val">' + ex.illiquid + '%' + (proj < ex.illiquid ? ic('arrow-right') + proj + '%' : '') + '</p></div>' +
       '<div class="kpi"><p class="label">Позиций · шт.</p><p class="kpi__val">' + ex.items.length + ' · ' + totalQty + '</p></div></div>' +
       '<div class="mt-16">' + ex.items.map(function (it) {
