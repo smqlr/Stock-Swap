@@ -1622,7 +1622,7 @@
   function vStores() {
     var list = D.stores.slice().sort(function (a, b) { return a.km - b.km; });
     var html = topbar('Магазины', { back: 'profile' }) +
-      '<div class="pad mt-8"><p class="label muted">' + esc(D.cityMap.name) + '</p><p class="body mt-4">' + list.length + ' ' + plural(list.length, 'бокс', 'бокса', 'боксов') + ' приёма в торговых центрах и торговых домах. Вещи принимаем в часы их работы.</p></div>' +
+      '<div class="pad mt-8"><p class="label muted">' + esc(D.cityMap.name) + '</p><p class="body mt-4">' + list.length + ' ' + plural(list.length, 'бокс', 'бокса', 'боксов') + ' приёма у касс торговых центров. Вещи принимаем в часы их работы.</p></div>' +
       '<div class="segment mt-16" role="group" aria-label="Вид"><button type="button" data-mode="list" aria-pressed="' + (storesMode === 'list') + '">' + 'Список</button><button type="button" data-mode="map" aria-pressed="' + (storesMode === 'map') + '">Карта</button></div>' +
       (storesMode === 'map'
         ? '<div class="mt-16"><iframe class="map-frame" title="Карта: ' + esc(D.cityMap.name) + '" src="https://www.openstreetmap.org/export/embed.html?bbox=' + D.cityMap.bbox + '&amp;layer=mapnik" loading="lazy" referrerpolicy="no-referrer"></iframe>' +
@@ -1673,7 +1673,7 @@
         return '<div class="switch-row"><span id="nl-' + n[0] + '"><span class="row__title">' + n[1] + '</span><span class="row__sub">' + n[2] + '</span></span>' +
           '<button type="button" class="switch" role="switch" aria-checked="' + !!S.notif[n[0]] + '" aria-labelledby="nl-' + n[0] + '" data-notif="' + n[0] + '"></button></div>';
       }).join('') + '</div>' +
-      '<h2 class="label mt-40">Город</h2><div class="list list--black mt-8"><a class="row" href="#/stores">' + ic('pin') + '<span class="row__main"><span class="row__title">Актобе</span><span class="row__sub">' + D.stores.length + ' ' + plural(D.stores.length, 'бокс', 'бокса', 'боксов') + ' приёма в ТЦ и торговых домах</span></span>' + ic('chevron-right') + '</a></div>' +
+      '<h2 class="label mt-40">Город</h2><div class="list list--black mt-8"><a class="row" href="#/stores">' + ic('pin') + '<span class="row__main"><span class="row__title">Актобе</span><span class="row__sub">' + D.stores.length + ' ' + plural(D.stores.length, 'бокс', 'бокса', 'боксов') + ' приёма · ежедневно 10:00–22:00</span></span>' + ic('chevron-right') + '</a></div>' +
       '<h2 class="label mt-40">Аккаунт</h2><div class="list list--black mt-8"><div class="row"><span class="row__main"><span class="row__title">Телефон</span><span class="row__sub">' + prettyPhone(S.user.phone) + '</span></span></div>' +
       '<button type="button" class="row" data-logout>' + ic('logout') + '<span class="row__main"><span class="row__title">Выйти</span></span></button></div>' +
       '<h2 class="label mt-40">Приложение</h2><div class="list list--black mt-8">' +
