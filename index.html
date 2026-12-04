@@ -810,7 +810,7 @@ ul,ol{padding:0;list-style:none}
         <p class="label sec-head__label">04&nbsp;— Боксы приёма в&nbsp;Актобе</p>
         <h2 class="h2" id="storesTitle">Магазины</h2>
       </div>
-      <p class="sec-head__aside" data-reveal style="--d:1">Четыре торговых центра Актобе, бокс приёма&nbsp;— у&nbsp;кассы. Вещи принимаем в&nbsp;часы работы магазина.</p>
+      <p class="sec-head__aside" data-reveal style="--d:1">Восемь торговых центров и&nbsp;торговых домов Актобе. Бокс приёма&nbsp;— у&nbsp;кассы или у&nbsp;входа, вещи принимаем в&nbsp;часы работы.</p>
     </div>
     <ul class="stores" id="storeList" data-reveal></ul>
     <p class="small muted stores-note" id="storesCount" aria-live="polite"></p>
@@ -1149,7 +1149,7 @@ ul,ol{padding:0;list-style:none}
           <label class="label" for="bizCity">Торговый центр</label>
           <div class="select-wrap">
             <select class="select" id="bizCity" name="mall">
-              <option>Keruen City</option><option>Aqtobe Mall</option><option>CITY Shopping Center</option><option>ЦУМ</option><option>Другой адрес в&nbsp;Актобе</option>
+              <option>Keruen City</option><option>Aqtobe Mall</option><option>CITY Shopping Center</option><option>ЦУМ</option><option>ТД Кенес</option><option>ТД Арай 2</option><option>ТД Жанар</option><option>ТД Мега Шыгыс</option><option>Другой адрес в&nbsp;Актобе</option>
             </select>
             <svg class="ico ico--s" aria-hidden="true"><use href="#i-down"/></svg>
           </div>
@@ -1702,31 +1702,35 @@ var CONFIG = {
 
   /* ---------- Магазины ---------- */
   var STORES = [
-    { name: 'ТРЦ Keruen City', address: 'ул. Маметовой, 4', spot: '1 этаж, у кассы' },
-    { name: 'ТЦ ЦУМ', address: 'пр. Алии Молдагуловой, 30', spot: '1 этаж, у кассы' },
-    { name: 'ТЦ CITY Shopping Center', address: '12-й мкр., 21Л', spot: '1 этаж, у кассы' },
-    { name: 'ТРК Aqtobe Mall', address: 'пр. Санкибай батыра, 14Д', spot: '2 этаж, у кассы', isNew: true }
+    { name: 'ТРЦ Keruen City', address: 'ул. Маметовой, 4', spot: '1 этаж, у кассы', hours: '10:00–22:00' },
+    { name: 'ТЦ ЦУМ', address: 'пр. Алии Молдагуловой, 30', spot: '1 этаж, у кассы', hours: '10:00–22:00' },
+    { name: 'ТЦ CITY Shopping Center', address: '12-й мкр., 21Л', spot: '1 этаж, у кассы', hours: '10:00–22:00' },
+    { name: 'ТРК Aqtobe Mall', address: 'пр. Санкибай батыра, 14Д', spot: '2 этаж, у кассы', hours: '10:00–22:00', isNew: true },
+    { name: 'ТД Кенес', address: 'пр. Алии Молдагуловой, 36/1', spot: '1 этаж, у входа', hours: '10:00–20:00' },
+    { name: 'ТД Арай 2', address: 'ул. Тахауи Ахтанова, 48', spot: '1 этаж, у входа', hours: '10:00–20:00' },
+    { name: 'ТД Жанар', address: 'ул. Есет батыра, 105', spot: '1 этаж, у входа', hours: '10:00–20:00' },
+    { name: 'ТД Мега Шыгыс', address: 'ул. Кунаева, 208', spot: '1 этаж, у входа', hours: '10:00–20:00' }
   ];
-  function openStatus() {
+  function openStatus(hours) {
     // Казахстан живёт по UTC+5 (единый часовой пояс с 2024 года).
-    var d = new Date(Date.now() + 5 * 3600 * 1000), h = d.getUTCHours() + d.getUTCMinutes() / 60;
-    return h >= 10 && h < 22 ? 'Открыто до 22:00' : 'Откроется в 10:00';
+    var p = hours.split('–'), toMin = function (t) { var x = t.split(':'); return +x[0] * 60 + +x[1]; };
+    var d = new Date(Date.now() + 5 * 3600 * 1000), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    return m >= toMin(p[0]) && m < toMin(p[1]) ? 'Открыто до ' + p[1] : 'Откроется в ' + p[0];
   }
   var storeList = $('#storeList');
   function renderStores() {
-    var status = openStatus();
     storeList.innerHTML = STORES.map(function (s, i) {
       var q = encodeURIComponent(s.name + ', ' + s.address);
       return '<li>' +
         '<p class="label store__city">' + (i < 9 ? '0' : '') + (i + 1) + (s.isNew ? ' · Новый' : '') + '</p>' +
         '<div><h3 class="store__name">' + s.name + '</h3><p class="small muted">' + s.address.replace(/ /g, NB) + ' · ' + s.spot + '</p></div>' +
-        '<p class="store__hours">10:00–22:00<br><span class="store__status">' + status + '</span></p>' +
-        '<p class="small">Бокс приёма<br><span class="muted">у кассы</span></p>' +
+        '<p class="store__hours">' + s.hours + '<br><span class="store__status">' + openStatus(s.hours) + '</span></p>' +
+        '<p class="small">Бокс приёма<br><span class="muted">' + s.spot.split(', ')[1] + '</span></p>' +
         '<a class="link link--caps store__route" href="https://2gis.kz/aktobe/search/' + q + '" target="_blank" rel="noopener" aria-label="Маршрут в 2ГИС: ' + s.name + '">Маршрут<svg class="ico ico--s" aria-hidden="true"><use href="#i-out"/></svg></a>' +
       '</li>';
     }).join('');
     var n = STORES.length;
-    $('#storesCount').textContent = n + ' ' + plural(n, 'магазин', 'магазина', 'магазинов') + ' в Актобе · ежедневно 10:00–22:00';
+    $('#storesCount').textContent = n + ' ' + plural(n, 'бокс', 'бокса', 'боксов') + ' приёма в Актобе · ежедневно';
   }
   renderStores();
 

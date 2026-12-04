@@ -60,12 +60,17 @@ window.SS_DATA = (function () {
 
   var notAccepted = ['Нижнее бельё', 'Купальники', 'Вещи с пятнами и дырами'];
 
-  /* Боксы приёма в Актобе. km — демо-расстояние до покупателя (в продакшене — по геолокации). */
+  /* Боксы приёма в Актобе: торговые центры и торговые дома. Этаж, место бокса и часы — демо, уточните.
+     km — демо-расстояние до покупателя (в продакшене — по геолокации). */
   var stores = [
     { id: 'keruen-city', city: 'Актобе', name: 'ТРЦ Keruen City', short: 'Keruen City', address: 'ул. Маметовой, 4', spot: '1 этаж, у кассы', hours: '10:00–22:00', km: 1.4 },
     { id: 'tsum', city: 'Актобе', name: 'ТЦ ЦУМ', short: 'ЦУМ', address: 'пр. Алии Молдагуловой, 30', spot: '1 этаж, у кассы', hours: '10:00–22:00', km: 2.1 },
     { id: 'city-sc', city: 'Актобе', name: 'ТЦ CITY Shopping Center', short: 'CITY', address: '12-й мкр., 21Л', spot: '1 этаж, у кассы', hours: '10:00–22:00', km: 2.6 },
-    { id: 'aqtobe-mall', city: 'Актобе', name: 'ТРК Aqtobe Mall', short: 'Aqtobe Mall', address: 'пр. Санкибай батыра, 14Д', spot: '2 этаж, у кассы', hours: '10:00–22:00', km: 3.2, isNew: true }
+    { id: 'aqtobe-mall', city: 'Актобе', name: 'ТРК Aqtobe Mall', short: 'Aqtobe Mall', address: 'пр. Санкибай батыра, 14Д', spot: '2 этаж, у кассы', hours: '10:00–22:00', km: 3.2, isNew: true },
+    { id: 'kenes', city: 'Актобе', name: 'ТД Кенес', short: 'Кенес', address: 'пр. Алии Молдагуловой, 36/1', spot: '1 этаж, у входа', hours: '10:00–20:00', km: 2.2 },
+    { id: 'aray', city: 'Актобе', name: 'ТД Арай 2', short: 'Арай 2', address: 'ул. Тахауи Ахтанова, 48', spot: '1 этаж, у входа', hours: '10:00–20:00', km: 3.6 },
+    { id: 'zhanar', city: 'Актобе', name: 'ТД Жанар', short: 'Жанар', address: 'ул. Есет батыра, 105', spot: '1 этаж, у входа', hours: '10:00–20:00', km: 3.9 },
+    { id: 'shygys', city: 'Актобе', name: 'ТД Мега Шыгыс', short: 'Шыгыс', address: 'ул. Кунаева, 208', spot: '1 этаж, у входа', hours: '10:00–20:00', km: 4.1 }
   ];
 
   var cities = ['Актобе'];
@@ -166,7 +171,7 @@ window.SS_DATA = (function () {
   ];
 
   var onboarding = [
-    { img: img('sell'), num: '01', title: 'Сдай', text: 'Сфотографируй старую вещь — AI оценит её за пару секунд. Отнеси в бокс у кассы в любом из 4 ТЦ Актобе.' },
+    { img: img('sell'), num: '01', title: 'Сдай', text: 'Сфотографируй старую вещь — AI оценит её за пару секунд. Отнеси в бокс в любом из 8 ТЦ и торговых домов Актобе.' },
     { img: img('onb-2'), num: '02', title: 'Получи баллы', text: 'Баллы тратятся на Полке −40%: 1 балл = 1,5 ₸, до 40% цены вещи.' },
     { img: img('onb-3'), num: '03', title: 'Выбирай дропы', text: 'Голосуй, какие модели привезти, и бронируй с депозитом 20%.' }
   ];
@@ -203,7 +208,7 @@ window.SS_DATA = (function () {
         id: 'ex-tote', name: 'Сумка-тоут чёрная', qty: 7, days: 96, price: 14900, img: img('ex-tote'),
         offers: [
           { type: 'transfer', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 69, note: 'Новый магазин — пустая полка аксессуаров', best: true },
-          { type: 'swap', city: 'Актобе', partner: 'ТЦ ЦУМ', chance: 55, note: 'Обмен на 9 рюкзаков' },
+          { type: 'swap', city: 'Актобе', partner: 'ТД Мега Шыгыс', chance: 55, note: 'Обмен на 9 рюкзаков' },
           { type: 'buy', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 47, note: 'Выкуп со скидкой 15%' }
         ]
       },
@@ -212,7 +217,7 @@ window.SS_DATA = (function () {
         offers: [
           { type: 'transfer', city: 'Актобе', partner: 'ТЦ ЦУМ', chance: 77, note: 'Модель в вишлистах 120 покупателей', best: true },
           { type: 'swap', city: 'Актобе', partner: 'ТЦ CITY Shopping Center', chance: 61, note: 'Обмен на 5 шоперов' },
-          { type: 'buy', city: 'Актобе', partner: 'ТРК Aqtobe Mall', chance: 49, note: 'Выкуп по цене закупки' }
+          { type: 'buy', city: 'Актобе', partner: 'ТД Кенес', chance: 49, note: 'Выкуп по цене закупки' }
         ]
       }
     ]
