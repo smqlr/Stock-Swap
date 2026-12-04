@@ -12,8 +12,6 @@ window.SS_DATA = (function () {
 
   var config = {
     kaspiUrl: 'https://kaspi.kz/shop/',
-    telegramBot: '',              // например 'stockswap_bot'
-    supportTelegram: 'https://t.me/',
     supportPhone: '+77000000000'
   };
 

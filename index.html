@@ -866,14 +866,13 @@ ul,ol{padding:0;list-style:none}
       <div class="appsec__body">
         <p class="label" data-reveal>06&nbsp;— Приложение</p>
         <h2 class="h2" id="appTitle" data-reveal>StockSwap в&nbsp;телефоне</h2>
-        <p class="lead muted" data-reveal>Сканер вещей, баллы, брони дропов и&nbsp;Полка −40%. Работает как приложение&nbsp;— без магазина приложений, и&nbsp;внутри Telegram.</p>
+        <p class="lead muted" data-reveal>Сканер вещей, баллы, брони дропов и&nbsp;Полка −40%. Работает как приложение&nbsp;— без магазина приложений.</p>
         <div class="qr" data-reveal>
           <div class="qr__code" id="appQr"></div>
           <p class="small muted">Наведите камеру телефона на&nbsp;код, чтобы открыть приложение.</p>
         </div>
         <div class="appsec__btns" data-reveal>
-          <a class="btn" id="tgBtn" href="#" target="_blank" rel="noopener">Открыть в&nbsp;Telegram</a>
-          <button class="btn btn--outline" type="button" id="installBtn" aria-haspopup="dialog" aria-controls="install">Установить на&nbsp;телефон</button>
+          <button class="btn" type="button" id="installBtn" aria-haspopup="dialog" aria-controls="install">Установить на&nbsp;телефон</button>
         </div>
         <div class="appsec__links" data-reveal>
           <a class="link link--caps" href="app/">Веб-версия<svg class="ico ico--s" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -974,7 +973,6 @@ ul,ol{padding:0;list-style:none}
         <h3 class="label">Соцсети</h3>
         <ul>
           <li><a href="https://www.instagram.com/" target="_blank" rel="noopener" data-social="instagram">Instagram</a></li>
-          <li><a href="https://t.me/" target="_blank" rel="noopener" data-social="telegram">Telegram</a></li>
           <li><a href="https://www.tiktok.com/" target="_blank" rel="noopener" data-social="tiktok">TikTok</a></li>
         </ul>
       </div>
@@ -1198,10 +1196,8 @@ ul,ol{padding:0;list-style:none}
    Конфигурация: замените на реальные ссылки бренда.
    ====================================================================== */
 var CONFIG = {
-  telegramBot: '',            // например 'stockswap_bot' — тогда кнопка откроет Mini App: t.me/<bot>/app
-  telegramMiniAppName: 'app',
   kaspiUrl: 'https://kaspi.kz/shop/',
-  social: { instagram: 'https://www.instagram.com/', tiktok: 'https://www.tiktok.com/', telegram: 'https://t.me/' }
+  social: { instagram: 'https://www.instagram.com/', tiktok: 'https://www.tiktok.com/' }
 };
 </script>
 <script src="app/qr.js"></script>
@@ -1642,13 +1638,9 @@ var CONFIG = {
     }, reduceMotion ? 200 : 1100);
   });
 
-  /* ---------- Приложение: QR, Telegram, установка ---------- */
+  /* ---------- Приложение: QR и установка ---------- */
   try { $('#appQr').innerHTML = QR.svg(appUrl, { ecl: 'M', border: 3, label: 'QR-код: открыть приложение StockSwap' }); }
   catch (err) { $('#appQr').textContent = ''; }
-  var tg = $('#tgBtn');
-  tg.href = CONFIG.telegramBot
-    ? 'https://t.me/' + CONFIG.telegramBot + '/' + CONFIG.telegramMiniAppName
-    : 'https://t.me/share/url?url=' + encodeURIComponent(appUrl) + '&text=' + encodeURIComponent('StockSwap — сдай старое, получи баллы');
   $$('[data-kaspi]').forEach(function (a) { a.href = CONFIG.kaspiUrl; });
   $('#kaspiLink').href = CONFIG.kaspiUrl;
   $$('[data-social]').forEach(function (a) { var u = CONFIG.social[a.getAttribute('data-social')]; if (u) a.href = u; });

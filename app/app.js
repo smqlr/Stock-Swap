@@ -241,14 +241,8 @@
   }
   function hideToast() { clearTimeout(toastTimer); toastEl.classList.remove('is-show'); }
 
-  var TG = null;
   function haptic(kind) {
     try {
-      if (TG && TG.HapticFeedback && TG.isVersionAtLeast && TG.isVersionAtLeast('6.1')) {
-        if (kind === 'success' || kind === 'error') TG.HapticFeedback.notificationOccurred(kind);
-        else TG.HapticFeedback.impactOccurred('light');
-        return;
-      }
       if (navigator.vibrate && navigator.userActivation && navigator.userActivation.isActive) {
         navigator.vibrate(kind === 'success' ? [12, 60, 12] : kind === 'error' ? [30, 40, 30] : 10);
       }
@@ -345,7 +339,6 @@
 
   function parseHash() {
     var h = location.hash.replace(/^#\/?/, '');
-    if (/tgWebApp/.test(h)) h = '';
     var qi = h.indexOf('?'), q = {}, path = qi >= 0 ? h.slice(0, qi) : h;
     if (qi >= 0) {
       h.slice(qi + 1).split('&').forEach(function (kv2) {
@@ -1686,7 +1679,7 @@
       '<h2 class="label mt-40">Аккаунт</h2><div class="list list--black mt-8"><div class="row"><span class="row__main"><span class="row__title">Телефон</span><span class="row__sub">' + prettyPhone(S.user.phone) + '</span></span></div>' +
       '<button type="button" class="row" data-logout>' + ic('logout') + '<span class="row__main"><span class="row__title">Выйти</span></span></button></div>' +
       '<h2 class="label mt-40">Приложение</h2><div class="list list--black mt-8">' +
-      (isStandalone() || TG ? '' : '<button type="button" class="row" data-install>' + ic('download') + '<span class="row__main"><span class="row__title">Установить на телефон</span><span class="row__sub">Иконка на главном экране, работает без сети</span></span></button>') +
+      (isStandalone() ? '' : '<button type="button" class="row" data-install>' + ic('download') + '<span class="row__main"><span class="row__title">Установить на телефон</span><span class="row__sub">Иконка на главном экране, работает без сети</span></span></button>') +
       '<button type="button" class="row" data-reset-demo>' + ic('refresh') + '<span class="row__main"><span class="row__title">Сбросить демо-данные</span><span class="row__sub">Баланс 1 800, история и брони по умолчанию</span></span></button></div>' +
       '<p class="small muted mt-24">StockSwap 1.0 · демо</p></div>';
     return {
@@ -1737,8 +1730,7 @@
           '<div class="collapse" id="faq' + i + '"><div class="acc__body"><p>' + esc(f.a) + '</p></div></div>';
       }).join('') + '</div>' +
       '<h2 class="t-h2 mt-40">Связаться с нами</h2><p class="body muted mt-8">Отвечаем ежедневно с 9:00 до 21:00.</p>' +
-      '<div class="btn-stack mt-16"><a class="btn btn--block" href="' + esc(cfg.supportTelegram) + '" target="_blank" rel="noopener">' + ic('send') + 'Написать в Telegram</a>' +
-      '<a class="btn btn--outline btn--block" href="tel:' + esc(cfg.supportPhone) + '">' + ic('phone') + 'Позвонить</a></div></div>';
+      '<div class="btn-stack mt-16"><a class="btn btn--block" href="tel:' + esc(cfg.supportPhone) + '">' + ic('phone') + 'Позвонить</a></div></div>';
     return { title: 'Поддержка', html: html };
   }
 
@@ -1845,36 +1837,11 @@
     });
   }
 
-  /* ================= Telegram Mini App ================= */
-  function loadTelegram(done) {
-    var s = doc.createElement('script'), finished = false;
-    function fin() {
-      if (finished) return;
-      finished = true;
-      TG = (window.Telegram && window.Telegram.WebApp) || null;
-      if (TG) {
-        try {
-          TG.ready();
-          TG.expand();
-          if (TG.isVersionAtLeast && TG.isVersionAtLeast('6.1')) { TG.setHeaderColor('bg_color'); TG.setBackgroundColor('#ffffff'); }
-        } catch (e) { /* старый клиент */ }
-        root.classList.add('is-tg');
-      }
-      done();
-    }
-    s.src = 'https://telegram.org/js/telegram-web-app.js';
-    s.async = true;
-    s.onload = fin;
-    s.onerror = fin;
-    setTimeout(fin, 4000);
-    doc.head.appendChild(s);
-  }
-
   /* ================= Старт ================= */
   function start() {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     var wantInstall = /(^|[?&])install=1(&|$)/.test(location.search);
-    if (wantInstall || /tgWebApp/.test(location.hash)) {
+    if (wantInstall) {
       var h = parseHash();
       history.replaceState({ ss: 1, idx: 0 }, '', location.pathname + '#/' + h.key);
     } else if (!history.state || !history.state.ss) {
@@ -1884,7 +1851,7 @@
     setInterval(function () {
       if (tickState() && cur && cur.res && cur.res.live && !sheetStack.length) refresh();
     }, 1000);
-    if (wantInstall && !TG) setTimeout(openInstall, 500);
+    if (wantInstall) setTimeout(openInstall, 500);
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       var hasController = !!navigator.serviceWorker.controller, reloaded = false;
       navigator.serviceWorker.addEventListener('controllerchange', function () {
@@ -1903,6 +1870,5 @@
       if (doc.readyState === 'complete') reg(); else window.addEventListener('load', reg);
     }
   }
-  if (/tgWebApp/.test(location.hash + location.search)) loadTelegram(start);
-  else start();
+  start();
 })();
