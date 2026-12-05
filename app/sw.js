@@ -1,10 +1,11 @@
 /*
  * StockSwap — Service Worker.
- * Оболочка приложения, шрифты и превью фото кэшируются при установке — приложение открывается без сети.
+ * Оболочка приложения, шрифты, превью фото и модель распознавания вещей кэшируются при установке —
+ * приложение открывается и сканирует без сети.
  * Страницы: сначала сеть, при офлайне — кэш. Статика: сначала кэш, затем сеть с докэшированием.
  * При изменении файлов увеличьте VERSION.
  */
-var VERSION = 'ss-v8';
+var VERSION = 'ss-v9';
 var CORE = VERSION + '-core';
 var RUNTIME = VERSION + '-runtime';
 
@@ -15,6 +16,8 @@ var SHELL = [
     'app.js',
     'data.js',
     'ai.js',
+    'ai-net.js',
+    'ai-worker.js',
     'qr.js',
     'manifest.webmanifest',
     'icons/icon-192.png',
@@ -36,6 +39,8 @@ var SHELL = [
     '../assets/fonts/oswald-latin-500-normal.woff2',
     '../assets/fonts/oswald-latin-ext-500-normal.woff2'
 ];
+/* Модель распознавания (~3 МБ). Кэшируется отдельно: если не скачалась, загрузится при первом скане. */
+var MODEL = ['model/model.json', 'model/model.bin'];
 var IMAGES = [
     '../assets/img/arch-coat-s.webp',
     '../assets/img/arch-jeans-s.webp',
@@ -93,7 +98,7 @@ self.addEventListener('install', function (event) {
       var fresh = function (url) { return new Request(url, { cache: 'reload' }); };
       return cache.addAll(SHELL.map(fresh)).then(function () {
         // Фото не должны срывать установку: кэшируем по одному и игнорируем ошибки.
-        return Promise.all(IMAGES.map(function (url) {
+        return Promise.all(MODEL.concat(IMAGES).map(function (url) {
           return cache.add(fresh(url)).catch(function () { return null; });
         }));
       });

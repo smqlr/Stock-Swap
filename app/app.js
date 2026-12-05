@@ -843,8 +843,16 @@
       else if (t.hasAttribute('data-demo')) demoSheet();
       else if (t.hasAttribute('data-retry') || t.hasAttribute('data-retake')) cameraUI();
       else if (t.hasAttribute('data-submit')) chooseStore();
+      else if (t.hasAttribute('data-change-type')) typeSheet();
+      else if (t.hasAttribute('data-type')) setType(t.getAttribute('data-type'));
     });
     ctx.on(el, 'change', function (e) { if (e.target.matches('[data-file]')) onFile(e.target); });
+    bindOpts(el, function (inp) {
+      if (inp.name !== 'cond' || !res || !res.accepted) return;
+      res = AI.withType(res, res.typeId, inp.value);
+      paintPoints();
+    }, ctx);
+    if (AI.warmup) AI.warmup();
 
     function shell(inner, cls) {
       setDark(true);
@@ -968,7 +976,7 @@
             var ok = e.target.closest('[data-demo-ok]'), bad = e.target.closest('[data-demo-bad]');
             if (!ok && !bad) return;
             closeSheet(function () {
-              fromImage(c.img.l, { hint: c.id, forceReject: !!bad }, function () { toast('Не получилось загрузить демо-фото'); });
+              fromImage((c.demo || c.img).l, { hint: c.id, forceReject: !!bad }, function () { toast('Не получилось загрузить демо-фото'); });
             });
           });
         }
@@ -980,7 +988,7 @@
       state = 'scanning';
       shell('<img class="scan__still" src="' + full + '" alt="">' + top('Анализ') +
         '<div class="scan__stage">' + frame + '<div class="scan__status" role="status"><p class="t-h3">Оцениваем вещь</p>' +
-        '<p class="scan__steps" aria-hidden="true"><span class="is-on">Категория</span><span>Бренд</span><span>Состояние</span></p></div></div>' +
+        '<p class="scan__steps" aria-hidden="true"><span class="is-on">Фото</span><span>Тип вещи</span><span>Баллы</span></p></div></div>' +
         '<div class="scan__bottom"><div class="scan__controls"><span></span><button type="button" class="shutter" disabled aria-label="Идёт анализ"><span></span></button><span></span></div><p class="scan__demo" aria-hidden="true"></p></div>', 'is-scanning');
       var steps = $$('.scan__steps span', el);
       ctx.later(400, function () { if (steps[1]) steps[1].classList.add('is-on'); });
@@ -992,25 +1000,71 @@
         if (r.accepted) resultUI(); else rejectUI();
       }, function () {
         if (dead) return;
-        toast('Не получилось оценить фото. Попробуйте ещё раз');
+        toast('Не получилось оценить фото. Проверьте интернет и попробуйте ещё раз');
         cameraUI();
       });
     }
     function focusTop() { var h = $('h1', el); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
+    function pointsHtml(r) { return '<span>' + fmt(r.points) + '</span><small>' + plural(r.points, 'балл', 'балла', 'баллов') + '</small>'; }
+    function moneyHtml(r) { return 'на Полке −40% = ' + money(ptsToMoney(r.points)) + ' скидки <span class="badge badge--accent">×1,5</span>'; }
+    function paintPoints() {
+      var p = $('[data-points]', el), m = $('[data-money]', el);
+      if (p) p.innerHTML = pointsHtml(res);
+      if (m) m.innerHTML = moneyHtml(res);
+    }
+    /* Покупатель поправил тип вещи — в том числе после отказа «не похоже на одежду». */
+    function setType(typeId) {
+      if (!AI.types[typeId] || !AI.types[typeId].cat) return;
+      var base = res && res.accepted ? res : { accepted: true, brand: '', conditionId: 'good', confidence: 0, alternatives: [], manual: true };
+      res = AI.withType(base, typeId);
+      haptic();
+      resultUI();
+    }
+    function typeSheet() {
+      var cur = res && res.accepted ? res.typeId : null, byCat = AI.typesByCategory();
+      var html = '<p class="body muted">От типа вещи зависят баллы. Кассир проверит его при приёме.</p>' + D.categories.map(function (c) {
+        return '<fieldset class="mt-16"><legend class="label muted">' + esc(c.name) + ' · ' + fmt(c.min) + '–' + fmt(c.max) + '</legend>' + (byCat[c.id] || []).map(function (t) {
+          var on = t.typeId === cur;
+          return '<label class="opt' + (on ? ' is-checked' : '') + '"><span class="row__title">' + esc(t.type) + '</span>' +
+            '<input type="radio" class="vh" name="type" value="' + t.typeId + '"' + (on ? ' checked' : '') + '><span class="opt__box">' + ic('check') + '</span></label>';
+        }).join('') + '</fieldset>';
+      }).join('');
+      openSheet({
+        title: 'Что за вещь?', html: html, footOne: true,
+        foot: '<button type="button" class="btn btn--block" data-pick>Готово</button>',
+        onOpen: function (panel) {
+          bindOpts(panel);
+          $('[data-pick]', panel).addEventListener('click', function () {
+            var c = $('input[name="type"]:checked', panel);
+            closeSheet(function () { if (c && !dead) setType(c.value); });
+          });
+        }
+      });
+    }
     function resultUI() {
       state = 'result';
       setDark(false);
-      var r = res, lvl = { excellent: 3, good: 2, fair: 1 }[r.conditionId] || 2, wk = S.weekly.count, full = wk >= R.weeklyLimit;
+      var r = res, wk = S.weekly.count, full = wk >= R.weeklyLimit, ask = r.unsure && !r.corrected && !r.manual;
       el.innerHTML = topbar('Оценка', { back: 'home', close: true }) +
-        '<div class="result-photo"><span class="media media--45 media--still"><img src="' + photo + '" alt="Ваше фото: ' + esc(r.category.toLowerCase()) + '"></span>' +
-        '<span class="badge badge--black badge-abs">' + ic('sparkles', 'ico--s') + 'AI · ' + r.confidence + '%</span></div>' +
+        '<div class="result-photo"><span class="media media--45 media--still"><img src="' + photo + '" alt="Ваше фото: ' + esc(r.type.toLowerCase()) + '"></span>' +
+        (r.manual || r.corrected ? '<span class="badge badge--black badge-abs">Выбрано вручную</span>'
+          : '<span class="badge badge--black badge-abs">' + ic('sparkles', 'ico--s') + 'AI · ' + r.confidence + '%</span>') + '</div>' +
         '<div class="pp"><p class="label muted">Оценка</p>' +
-        '<p class="points mt-8"><span>' + fmt(r.points) + '</span><small>' + plural(r.points, 'балл', 'балла', 'баллов') + '</small></p>' +
-        '<p class="body mt-12">на Полке −40% = ' + money(ptsToMoney(r.points)) + ' скидки <span class="badge badge--accent">×1,5</span></p>' +
-        '<dl class="list mt-24">' + kv('Категория', esc(r.category)) + kv('Бренд', esc(r.brand)) +
-          kv('Состояние', esc(r.condition) + '<span class="cond" aria-hidden="true">' + [1, 2, 3].map(function (i) { return '<span' + (i <= lvl ? ' class="is-on"' : '') + '></span>'; }).join('') + '</span>') + '</dl>' +
-        (full ? '<div class="note mt-24">' + ic('info') + '<span>Лимит — ' + things(R.weeklyLimit) + ' в неделю — исчерпан. Сдать эту вещь можно с понедельника.</span></div>'
-              : '<p class="small muted mt-16">Это будет ' + (wk + 1) + '-я вещь из ' + R.weeklyLimit + ' на этой неделе. Итоговую оценку подтвердит кассир при приёме.</p>') +
+        '<p class="points mt-8" data-points>' + pointsHtml(r) + '</p>' +
+        '<p class="body mt-12" data-money>' + moneyHtml(r) + '</p>' +
+        (ask ? '<div class="note mt-24">' + ic('info') + '<span>' + (r.confidence < 35 ? 'Не смогли точно определить вещь. Выберите тип — от него зависят баллы.'
+          : 'Не уверены, что это ' + esc(r.type.toLowerCase()) + '. Проверьте тип вещи — от него зависят баллы.') + '</span></div>' +
+          (r.alternatives.length ? '<div class="chips chips--wrap mt-12" role="group" aria-label="Другие варианты">' + r.alternatives.map(function (a) {
+            return '<button type="button" class="chip" data-type="' + a.typeId + '">' + esc(a.type) + '</button>';
+          }).join('') + '</div>' : '') : '') +
+        '<dl class="list mt-24">' + kv('Вещь', esc(r.type) + '<button type="button" class="textbtn textbtn--u" data-change-type>Изменить</button>') + kv('Категория', esc(r.group)) + '</dl>' +
+        '<fieldset class="mt-24"><legend class="label muted">Состояние — отметьте сами</legend>' + CONDS.map(function (cd) {
+          var on = cd.id === r.conditionId;
+          return '<label class="opt' + (on ? ' is-checked' : '') + '"><span><span class="row__title">' + cd.name + '</span><span class="row__sub">' + cd.text + '</span></span>' +
+            '<input type="radio" class="vh" name="cond" value="' + cd.id + '"' + (on ? ' checked' : '') + '><span class="opt__box">' + ic('check') + '</span></label>';
+        }).join('') + '</fieldset>' +
+        (full ? '<div class="note mt-24">' + ic('info') + '<span>Лимит — ' + things(R.weeklyLimit) + ' в неделю — исчерпан. Сдать эту вещь можно с понедельника.</span></div>'
+              : '<p class="small muted mt-16">Это будет ' + (wk + 1) + '-я вещь из ' + R.weeklyLimit + ' на этой неделе. Тип и состояние проверит кассир при приёме — баллы могут измениться.</p>') +
         '<div class="btn-stack mt-24"><button type="button" class="btn btn--block" data-submit' + (full ? ' disabled' : '') + '>Сдать в магазин</button>' +
         '<button type="button" class="btn btn--outline btn--block" data-retake>' + ic('refresh') + 'Переснять</button></div></div>';
       focusTop();
@@ -1018,14 +1072,18 @@
     function rejectUI() {
       state = 'reject';
       setDark(false);
-      var r = res;
+      var r = res, k = r.kind;
+      var label = { photo: 'Фото не подходит', notclothing: 'Не распознали вещь' }[k] || ('Не принимаем · ' + r.category);
+      var other = k === 'notclothing' || k === 'hat' || k === 'underwear';
       el.innerHTML = topbar('Оценка', { back: 'home', close: true }) +
-        '<div class="pp"><span class="mark">' + ic('x') + '</span><p class="label muted mt-24">Не принимаем · ' + esc(r.category) + '</p>' +
+        '<div class="pp"><span class="mark">' + ic('x') + '</span><p class="label muted mt-24">' + esc(label) + '</p>' +
         '<h2 class="t-h1 mt-8">' + esc(r.reason) + '</h2><p class="body mt-12">' + esc(r.advice) + '</p></div>' +
         '<div class="result-photo mt-24"><span class="media media--45 media--still"><img src="' + photo + '" alt="Ваше фото вещи"></span></div>' +
         '<div class="pp"><div class="btn-stack"><button type="button" class="btn btn--block" data-retake>' + ic('refresh') + 'Переснять</button>' +
-        '<a class="btn btn--outline btn--block" href="#/category/' + r.categoryId + '">Требования к вещам</a></div>' +
-        '<p class="small muted mt-16">Не принимаем нижнее бельё, купальники и вещи с пятнами и дырами.</p></div>';
+        (other ? '<button type="button" class="btn btn--outline btn--block" data-change-type>Это другая вещь — выбрать</button>' : '') +
+        (r.categoryId ? '<a class="btn btn--outline btn--block" href="#/category/' + r.categoryId + '">Требования к вещам</a>'
+          : k !== 'photo' ? '<a class="btn btn--outline btn--block" href="#/home">Что принимаем</a>' : '') + '</div>' +
+        '<p class="small muted mt-16">Не принимаем нижнее бельё, купальники, головные уборы и вещи с пятнами и дырами.</p></div>';
       focusTop();
     }
     function chooseStore() {
@@ -1035,7 +1093,7 @@
     function submit(storeId) {
       if (!res || !res.accepted) return;
       var it = {
-        id: uid('i'), cat: res.categoryId, category: res.category, brand: res.brand, condition: res.condition, points: res.points,
+        id: uid('i'), cat: res.categoryId, type: res.typeId, category: res.category, brand: res.brand || '', condition: res.condition, points: res.points,
         photo: small, status: 'pending', store: storeId, code: code6(), at: Date.now()
       };
       S.items.unshift(it);
@@ -1086,7 +1144,7 @@
         return '<li class="' + cls + '"><span class="stepper__dot">' + (cls === 'is-done' ? ic('check') : i + 1) + '</span><span class="stepper__title">' + s[0] + '</span>' +
           (i <= ord ? '<span class="stepper__time">' + hm(s[1]) + '</span>' : '') + '</li>';
       }).join('') + '</ol>' +
-      '<div class="row">' + thumb(it.photo) + '<span class="row__main"><span class="row__title">' + esc(it.category) + ' · ' + esc(it.brand) + '</span><span class="row__sub">' + esc(it.condition) + ' · ' + dateLabel(it.at) + '</span></span>' +
+      '<div class="row">' + thumb(it.photo) + '<span class="row__main"><span class="row__title">' + esc(it.category) + (it.brand ? ' · ' + esc(it.brand) : '') + '</span><span class="row__sub">' + esc(it.condition) + ' · ' + dateLabel(it.at) + '</span></span>' +
       '<span class="row__end row__end--black">' + (done ? '+' : '') + pts(it.points) + '</span></div>' +
       (done
         ? '<div class="btn-stack mt-24"><a class="btn btn--block" href="#/shelf">Потратить на Полке</a><a class="btn btn--outline btn--block" href="#/scan">Сдать ещё вещь</a></div>'
@@ -1582,7 +1640,7 @@
       '<div class="kpi"><p class="label">Начислено</p><p class="kpi__val">' + fmt(total) + '</p></div></div>' +
       (S.items.length
         ? '<ul class="mt-16">' + S.items.map(function (it) {
-            return '<li><a class="row" href="#/handover/' + it.id + '">' + thumb(it.photo) + '<span class="row__main"><span class="row__title">' + esc(it.category) + ' · ' + esc(it.brand) + '</span>' +
+            return '<li><a class="row" href="#/handover/' + it.id + '">' + thumb(it.photo) + '<span class="row__main"><span class="row__title">' + esc(it.category) + (it.brand ? ' · ' + esc(it.brand) : '') + '</span>' +
               '<span class="row__sub">' + esc(storeById(it.store).short) + ' · ' + dateLabel(it.at, false) + '</span><span class="d-block mt-8">' + itemStatus(it) + '</span></span>' +
               '<span class="row__end row__end--black">' + (it.status === 'credited' ? '+' : '') + fmt(it.points) + '</span></a></li>';
           }).join('') + '</ul>'
